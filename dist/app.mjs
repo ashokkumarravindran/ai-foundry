@@ -417,7 +417,7 @@ const stackHasSummary=()=>stackDraft===null&&!stackValidation(p.stack)&&!state.c
 function stackSection(){
  if(!stackHasSummary())return technologyTags();
  const tools=describeStack(p.stack);
- const showCheck=state.kind==='demo'||api;
+ const showCheck=state.kind!=='demo'&&api;
  return `<section class="stack-summary" id="technology-picker" aria-labelledby="stack-summary-title">
  <div class="stack-summary-top">
   <div><div class="stack-summary-heading"><h3 id="stack-summary-title" tabindex="-1" aria-describedby="stack-saved-status">Front-end stack</h3><span id="stack-saved-status">${resultMark('Stack added')}</span></div>
@@ -437,7 +437,7 @@ function technologyTags(){
  ${unmatched.length?decisionNotice(`<p>Foundry couldn’t match these names. Confirm them with engineering before relying on them.</p><ul class="technology-tags">${unmatched.map((name,i)=>`<li><span>${h(name)}</span><button type="button" data-remove-unmatched="${i}" aria-label="Remove unconfirmed ${h(name)}">×</button></li>`).join('')}</ul>`):''}
  <div class="technology-search"><input type="text" id="technology-search" placeholder="Search, e.g. React" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-required="true" aria-controls="technology-options" aria-expanded="false" aria-describedby="technology-hint validation-stack-edit validation-stack"><div id="technology-options" class="technology-options" role="listbox" aria-label="Matching technologies" hidden></div><p class="visually-hidden" id="technology-status" role="status"></p></div>
  <p class="reference-error" id="validation-stack-edit" role="alert" hidden></p>
- ${stackDraft!==null?`<div class="stack-editor-actions">${!stackValidation(p.stack)&&!state.conflicts.stack?'<button class="secondary" type="button" id="cancel-technology-stack">Cancel</button>':''}<button class="primary" type="button" id="save-technology-stack">Save stack</button></div>`:''}</div>`;
+ ${stackDraft!==null?`<div class="stack-editor-actions">${!stackValidation(p.stack)&&!state.conflicts.stack?'<button class="secondary" type="button" id="cancel-technology-stack">Cancel</button>':''}<button class="primary" type="button" id="save-technology-stack">${state.stackVerdict?'Reanalyze stack':'Analyze stack'}</button></div>`:''}</div>`;
 }
 function updateTechnologyOptions(open=true){
  const q=$('technology-search'),box=$('technology-options');if(!q||!box)return;
@@ -549,9 +549,17 @@ function clearEngineeringPreview(){
 }
 function startEngineeringImport(button){
  engineeringImportTrigger=button;engineeringInput.value='';$('engineering-import-file').value='';$('engineering-file-name').textContent='';
- clearEngineeringPreview();engineeringImport.showModal();engineeringInput.focus({preventScroll:true});
+ clearEngineeringPreview();engineeringInput.readOnly=demoLocked();engineeringImport.showModal();engineeringInput.focus({preventScroll:true});
 }
 $('close-engineering-import').onclick=()=>engineeringImport.close();
+// This dialog lives outside #screen, so the demo guards below (scoped to host) never see its
+// clicks: lock it separately here, same rule as everywhere else — view it, don't act on it.
+engineeringImport.addEventListener('click',e=>{
+ if(!demoLocked())return;
+ const el=e.target.closest('label,button,input[type="file"]');
+ if(!el||el.id==='close-engineering-import')return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+},true);
 engineeringImport.addEventListener('close',()=>{
  importFileGeneration++;engineeringInput.value='';$('engineering-import-file').value='';$('engineering-file-name').textContent='';clearEngineeringPreview();
  if(engineeringImportTrigger?.isConnected)engineeringImportTrigger.focus({preventScroll:true});
@@ -635,10 +643,10 @@ function referenceRow(value,num){
 function designReferenceEditor(value,label){
  const rows=String(value).split('\n'), hasValue=!!value.trim();
  return `<fieldset class="analysis-links reference-editor" aria-describedby="design-hint"><legend class="visually-hidden">${h(label)}</legend>
- <div class="reference-editor-intro"><h3>${h(label)}${requiredMark}</h3><p class="section-help" id="design-hint">Paste one link or package name per row. Foundry will tell you what it found after reviewing the list.</p></div>
+ <div class="reference-editor-intro"><h3 id="design-editor-heading" tabindex="-1">${h(label)}${requiredMark}</h3><p class="section-help" id="design-hint">Paste one link or package name per row. Foundry will tell you what it found after reviewing the list.</p></div>
  <div id="design-reference-rows">${rows.map((v,i)=>referenceRow(v,i+1)).join('')}</div>
  <div class="reference-editor-actions"><button type="button" class="secondary" id="add-design-ref">+ Add reference</button>
- <button class="primary" type="button" id="analyze-design" ${hasValue?'':'disabled'}>${state.designReviewed?'Reanalyze references':'Analyze references'}</button></div>
+ <div class="reference-editor-primary">${state.designReviewed?'<button type="button" class="secondary" id="cancel-design-edit">Cancel</button>':''}<button class="primary" type="button" id="analyze-design" ${hasValue?'':'disabled'}>${state.designReviewed?'Reanalyze references':'Analyze references'}</button></div></div>
  <p id="design-input-status" class="visually-hidden" role="status"></p></fieldset>`;
 }
 const referenceInputs=()=>[...host.querySelectorAll('[data-design-row]')];
@@ -716,13 +724,12 @@ function designSection(){
  const path=designPath();
  return `<section id="design-section" class="studio-block">
  <div data-analysis-controls class="reference-edit">
- ${state.designReviewed?`<div class="reference-findings-head"><div><h3 id="design-editor-title" tabindex="-1">Update your design-system setup</h3><p class="section-help">Confirm the new answer before continuing, or cancel to keep the previous review.</p></div><button type="button" class="link" id="cancel-design-edit">Cancel edits</button></div>`:''}
  ${pathway('design','What do you have?',[['enter','I have references','Review or add resources your team uses.'],['none','No shared design system yet','Get a starter plan for this project.']],path)}
  ${path==='enter'?`<div>${sourceLine(['designSystem','figma','storybook','repo','package','guidelines'])}
  ${isSampleProject()&&!state.designReviewed&&!designValues().length&&designDraft===null?'<p class="context-source">NJ Grove references are prefilled for the sample.</p>':''}
  ${designReferenceEditor(textValue,'Your design references')}</div>`:
  `<section class="starter-plan"><h3>Start with a small design system</h3>${starterPlanPreview()}</section>
- ${(designValues().length||designDraft?.trim())?decisionNotice('<p>This choice replaces the current shared-library references. Use Cancel edits if you want to keep them.</p>'):''}
+ ${(designValues().length||designDraft?.trim())?decisionNotice('<p>This choice replaces the current shared-library references. Switch back to “I have references” if you want to keep them.</p>'):''}
  ${starterSystemPlan(p).ready?'<button class="primary" type="button" id="record-design-fallback">Use this starter plan</button>':''}`}
  </div></section>`;
 }
@@ -1044,7 +1051,7 @@ host.onclick=async e=>{
  }
  if(b.id==='edit-design'){
   activeDesignPath=noSharedLibrary(p.designDecision)?'none':'enter';designDraft=designValues().join('\n');noLibraryDraft=null;out=null;save();
-  refreshSection('design-section',designSection(),'design-editor-title');return;
+  refreshSection('design-section',designSection(),'design-editor-heading');return;
  }
  if(b.id==='cancel-design-edit'){
   designDraft=null;noLibraryDraft=null;activeDesignPath=null;save();
@@ -1060,7 +1067,7 @@ host.onclick=async e=>{
   if(containsCredential(name+' '+instructions)){$('custom-error').textContent='Remove apparent credentials before adding this skill.';return;}
   apply('customName',name);apply('custom',instructions);customForm=false;refreshCustom('edit-custom');return;
  }
- if(b.id==='check-stack'){state.kind==='demo'?runDemoStackCheck():runStackCheck();return;}
+ if(b.id==='check-stack'){runStackCheck();return;}
  if(b.id==='edit-technology-stack'){
   stackDraft=p.stack;refreshSection('technology-picker',technologyTags(),'technology-search');updateTechnologyOptions(false);return;
  }
@@ -1071,8 +1078,9 @@ host.onclick=async e=>{
   const problem=stackValidation(stackDraft);
   if(problem){const note=$('validation-stack-edit');note.textContent=problem;note.hidden=false;$('technology-search').focus();return;}
   apply('stack',stackDraft);apply('stackStatus','');
-  state.imports=state.imports.filter(key=>key!=='stack');delete state.fieldSources.stack;delete state.conflicts.stack;state.stackVerdict=null;
-  stackDraft=null;save();error.textContent='';refreshSection('tech-section',technicalSection(),'stack-summary-title');return;
+  state.imports=state.imports.filter(key=>key!=='stack');delete state.fieldSources.stack;delete state.conflicts.stack;
+  stackDraft=null;save();error.textContent='';
+  state.kind==='demo'?runDemoStackCheck():runStackCheck();return;
  }
  if(b.dataset.techRemove){pickTechnology(b.dataset.techRemove,true);return;}
  if(b.hasAttribute('data-remove-unmatched')){
@@ -1231,7 +1239,7 @@ host.addEventListener('dragend',()=>{drag?.classList.remove('dragging');drag=nul
 // Demo mode is a guided, read-only walkthrough: every control stays visually normal, but only
 // navigation and the review/analysis actions below actually do anything. Dropdowns are the one
 // exception — they can be opened and browsed, but a selection never sticks (see the change guard).
-const demoAllowedIds=new Set(['next','back','analyze-design','check-stack','live','download','copy','export-review','cancel-analysis','close-engineering','copy-engineering','close-brief-prompt','copy-brief-prompt','edit-design','cancel-design-edit','edit-technology-stack','cancel-technology-stack']);
+const demoAllowedIds=new Set(['next','back','analyze-design','live','download','copy','export-review','cancel-analysis','close-engineering','copy-engineering','close-brief-prompt','copy-brief-prompt','edit-design','cancel-design-edit','edit-technology-stack','cancel-technology-stack','save-technology-stack','open-engineering-import','close-engineering-import']);
 function demoAllowedTarget(el){
  if(el.closest('[data-step],[data-edit],[data-file],[data-engineering-request],[data-brief-prompt]'))return true;
  const btn=el.closest('button');
