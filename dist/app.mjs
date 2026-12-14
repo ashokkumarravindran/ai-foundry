@@ -202,7 +202,7 @@ const demoLocked=()=>state?.kind==='demo';
 function lockDemoFields(){
  if(!demoLocked())return;
  for(const el of host.querySelectorAll('input[type="text"],input[type="url"],textarea'))el.readOnly=true;
- for(const el of host.querySelectorAll('select')){el.style.pointerEvents='none';el.tabIndex=-1;}
+ for(const el of host.querySelectorAll('select'))el.dataset.demoLock=el.value;
 }
 function beginStages(kind,title,desc,phases,cancelWork){
  if(analysis||progressDialog.open)return null;
@@ -315,6 +315,15 @@ function runContextAI(){
   }
  })();
 }
+function runDemoStackCheck(){
+ if(analysis||!p.stack.trim())return;
+ runStages('stack','Checking your stack','Foundry is reviewing whether this stack is enough to start building.',[
+  'Reviewing the tools you picked','Looking for gaps'
+ ],()=>{
+  state.stackVerdict={ready:true,summary:'Your front-end stack covers this build.',gaps:[],conflicts:[]};save();
+  refreshSection('tech-section',technicalSection(),'stack-summary-title');
+ });
+}
 function runStackCheck(){
  if(analysis||!p.stack.trim())return;
  const abort=new AbortController();
@@ -408,7 +417,7 @@ const stackHasSummary=()=>stackDraft===null&&!stackValidation(p.stack)&&!state.c
 function stackSection(){
  if(!stackHasSummary())return technologyTags();
  const tools=describeStack(p.stack);
- const showCheck=state.kind!=='demo'&&api;
+ const showCheck=state.kind==='demo'||api;
  return `<section class="stack-summary" id="technology-picker" aria-labelledby="stack-summary-title">
  <div class="stack-summary-top">
   <div><div class="stack-summary-heading"><h3 id="stack-summary-title" tabindex="-1" aria-describedby="stack-saved-status">Front-end stack</h3><span id="stack-saved-status">${resultMark('Stack added')}</span></div>
@@ -1051,7 +1060,7 @@ host.onclick=async e=>{
   if(containsCredential(name+' '+instructions)){$('custom-error').textContent='Remove apparent credentials before adding this skill.';return;}
   apply('customName',name);apply('custom',instructions);customForm=false;refreshCustom('edit-custom');return;
  }
- if(b.id==='check-stack'){runStackCheck();return;}
+ if(b.id==='check-stack'){state.kind==='demo'?runDemoStackCheck():runStackCheck();return;}
  if(b.id==='edit-technology-stack'){
   stackDraft=p.stack;refreshSection('technology-picker',technologyTags(),'technology-search');updateTechnologyOptions(false);return;
  }
@@ -1220,8 +1229,9 @@ host.addEventListener('drop',e=>{const row=e.target.closest('.feature-row');if(!
 host.addEventListener('dragend',()=>{drag?.classList.remove('dragging');drag=null;});
 
 // Demo mode is a guided, read-only walkthrough: every control stays visually normal, but only
-// navigation and the review/analysis actions below actually do anything.
-const demoAllowedIds=new Set(['next','back','analyze-design','check-stack','live','download','copy','export-review','cancel-analysis','close-engineering','copy-engineering','close-brief-prompt','copy-brief-prompt']);
+// navigation and the review/analysis actions below actually do anything. Dropdowns are the one
+// exception — they can be opened and browsed, but a selection never sticks (see the change guard).
+const demoAllowedIds=new Set(['next','back','analyze-design','check-stack','live','download','copy','export-review','cancel-analysis','close-engineering','copy-engineering','close-brief-prompt','copy-brief-prompt','edit-design','cancel-design-edit','edit-technology-stack','cancel-technology-stack']);
 function demoAllowedTarget(el){
  if(el.closest('[data-step],[data-edit],[data-file],[data-engineering-request],[data-brief-prompt]'))return true;
  const btn=el.closest('button');
@@ -1229,20 +1239,27 @@ function demoAllowedTarget(el){
 }
 function guardDemoEdit(e){
  if(!demoLocked())return;
- const el=e.target.closest('button,a,label,select,input[type="radio"],input[type="checkbox"],input[type="file"],[data-tech-option],.drag-handle');
+ const el=e.target.closest('button,a,label,input[type="radio"],input[type="checkbox"],input[type="file"],[data-tech-option],.drag-handle');
  if(!el||demoAllowedTarget(el))return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
 }
 host.addEventListener('click',guardDemoEdit,true);
 host.addEventListener('keydown',e=>{
  if(!demoLocked())return;
- if(e.target.tagName==='SELECT'){e.preventDefault();return;}
  if(e.key==='Enter'&&e.target.dataset?.listInput){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}
 },true);
 host.addEventListener('paste',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
 host.addEventListener('dragstart',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
 host.addEventListener('drop',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
-host.addEventListener('change',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
+host.addEventListener('change',e=>{
+ if(!demoLocked())return;
+ if(e.target.tagName==='SELECT'){
+  const original=e.target.dataset.demoLock;
+  if(original!==undefined&&e.target.value!==original)e.target.value=original;
+  e.stopPropagation();e.stopImmediatePropagation();return;
+ }
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+},true);
 
 surface('landing',false);
 
