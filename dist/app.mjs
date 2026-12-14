@@ -202,6 +202,7 @@ const demoLocked=()=>state?.kind==='demo';
 function lockDemoFields(){
  if(!demoLocked())return;
  for(const el of host.querySelectorAll('input[type="text"],input[type="url"],textarea'))el.readOnly=true;
+ for(const el of host.querySelectorAll('select')){el.style.pointerEvents='none';el.tabIndex=-1;}
 }
 function beginStages(kind,title,desc,phases,cancelWork){
  if(analysis||progressDialog.open)return null;
@@ -1241,7 +1242,7 @@ host.addEventListener('keydown',e=>{
 host.addEventListener('paste',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
 host.addEventListener('dragstart',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
 host.addEventListener('drop',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
-host.addEventListener('change',e=>{if(demoLocked()&&e.target.id==='brief-file'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
+host.addEventListener('change',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
 
 surface('landing',false);
 
