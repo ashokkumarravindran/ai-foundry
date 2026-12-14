@@ -570,7 +570,9 @@ html:has(#engineering-import[open]){overflow:hidden}
 .stack-tool-guide>div+div{border-top:1px solid #e8edf6}
 .stack-tool-guide dt{font-weight:680;line-height:1.4;overflow-wrap:anywhere}
 .stack-tool-guide dd{margin:0;color:var(--mute);line-height:1.42}
-.stack-editor-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:12px}
+.reference-editor-body{padding:14px 16px}
+.reference-editor-body .technology-search{margin-top:10px}
+.reference-editor-body+.reference-editor-actions{border-top:1px solid #e8edf5}
 @media(max-width:500px){
  .stack-summary-top{padding:12px}
  .stack-tool-guide{padding-inline:12px}

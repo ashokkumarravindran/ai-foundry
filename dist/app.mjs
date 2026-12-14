@@ -430,14 +430,19 @@ function stackSection(){
 }
 function technologyTags(){
  const {picked,unmatched}=parseTechnology(stackDraftValue());
- return `<div class="field technology-picker" id="technology-picker"><div class="field-label"><label for="technology-search">Front-end technologies${requiredMark}</label></div>
+ return `<div class="field technology-picker" id="technology-picker">
+ <fieldset class="analysis-links reference-editor" aria-describedby="technology-hint"><legend class="visually-hidden">Front-end technologies</legend>
+ <div class="reference-editor-intro"><h3>Front-end technologies${requiredMark}</h3>
  <p class="section-help" id="technology-hint">Add the front-end tools your team has confirmed. ${engineeringLink('stack')}</p>
- <p class="section-help engineering-import-link">Already have the stack from engineering? <button class="inline-help-link" type="button" id="open-engineering-import">Paste or upload their reply</button></p>
+ <p class="section-help engineering-import-link">Already have the stack from engineering? <button class="inline-help-link" type="button" id="open-engineering-import">Paste or upload their reply</button></p></div>
+ <div class="reference-editor-body">
+ <label class="visually-hidden" for="technology-search">Search front-end technologies</label>
  <ul class="technology-tags" aria-label="Selected technologies">${picked.map(name=>`<li><span>${h(name)}</span><button type="button" data-tech-remove="${h(name)}" aria-label="Remove ${h(name)}">×</button></li>`).join('')}</ul>
  ${unmatched.length?decisionNotice(`<p>Foundry couldn’t match these names. Confirm them with engineering before relying on them.</p><ul class="technology-tags">${unmatched.map((name,i)=>`<li><span>${h(name)}</span><button type="button" data-remove-unmatched="${i}" aria-label="Remove unconfirmed ${h(name)}">×</button></li>`).join('')}</ul>`):''}
  <div class="technology-search"><input type="text" id="technology-search" placeholder="Search, e.g. React" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-required="true" aria-controls="technology-options" aria-expanded="false" aria-describedby="technology-hint validation-stack-edit validation-stack"><div id="technology-options" class="technology-options" role="listbox" aria-label="Matching technologies" hidden></div><p class="visually-hidden" id="technology-status" role="status"></p></div>
- <p class="reference-error" id="validation-stack-edit" role="alert" hidden></p>
- ${stackDraft!==null?`<div class="stack-editor-actions">${!stackValidation(p.stack)&&!state.conflicts.stack?'<button class="secondary" type="button" id="cancel-technology-stack">Cancel</button>':''}<button class="primary" type="button" id="save-technology-stack">${state.stackVerdict?'Reanalyze stack':'Analyze stack'}</button></div>`:''}</div>`;
+ <p class="reference-error" id="validation-stack-edit" role="alert" hidden></p></div>
+ ${stackDraft!==null?`<div class="reference-editor-actions">${!stackValidation(p.stack)&&!state.conflicts.stack?'<button class="secondary" type="button" id="cancel-technology-stack">Cancel</button>':''}<button class="primary" type="button" id="save-technology-stack">${state.stackVerdict?'Reanalyze stack':'Analyze stack'}</button></div>`:''}
+ </fieldset></div>`;
 }
 function updateTechnologyOptions(open=true){
  const q=$('technology-search'),box=$('technology-options');if(!q||!box)return;
