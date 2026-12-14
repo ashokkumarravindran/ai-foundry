@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Set up a portable AI workspace for design, with your project context, design system rules, and ways of working.">
+<meta name="referrer" content="no-referrer">
+<title>Workspace Foundry | AI Design Workspace</title><link rel="stylesheet" href="./foundry.css">
+<script type="module" src="./app.mjs"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="frame brand-row"><button class="brand" id="home-link" type="button" aria-label="Workspace Foundry home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M8 8h12v3H11v4h7v3h-7v3H8V8Z" fill="currentColor"/></svg></span>Workspace Foundry</button><span class="header-kicker">DESIGN WORKSPACE</span></div></header>
+<main class="frame" id="main">
+<section id="landing" class="landing" aria-labelledby="landing-title">
+ <div class="hero">
+  <div class="hero-copy"><span class="eyebrow">GUIDED SETUP</span><h1 id="landing-title" tabindex="-1">Set up your AI workspace for design.</h1><p>Give your AI tool the project brief, the components it should reuse, and the rules you want it to follow. Set it up once, then take it with you.</p><div class="hero-actions"><button id="open-demo" type="button" class="primary">Try the sample scenario</button><a class="link" href="./highlights.html">View product highlights</a></div><small class="subtle">The sample uses a fictional project and simulated analysis. You can download and use the workspace ZIP.</small></div>
+  <div class="hero-sheet" aria-label="The workspace package connects project context, design system and ways of working">
+   <div class="sheet-top"><span class="eyebrow">WHAT’S IN YOUR WORKSPACE</span><span class="sheet-index">01 / 03</span></div>
+   <div class="sheet-row"><span class="sheet-no">01</span><div><strong>Project context</strong><small>The goal, audience, and scope</small></div><span aria-hidden="true">↘</span></div>
+   <div class="sheet-row"><span class="sheet-no">02</span><div><strong>Design system</strong><small>What AI can reuse or change</small></div><span aria-hidden="true">↘</span></div>
+   <div class="sheet-row"><span class="sheet-no">03</span><div><strong>Ways of working</strong><small>UX skills, preferences, and approvals</small></div><span aria-hidden="true">↘</span></div>
+   <div class="sheet-bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M11 8h1m-1 3h1m-1 3h1m-1 3h1"/></svg><div><strong>One portable workspace</strong><small>Open it in the AI tool you choose</small></div><code>.ZIP</code></div>
+  </div>
+ </div>
+ <div class="landing-strip"><div><b>Bring what you have.</b><span>Start with a brief, requirements, or handoff notes.</span></div><div><b>Review what Foundry found.</b><span>Keep what’s right and fill only the gaps.</span></div><div><b>Take it with you.</b><span>Export the instructions, context, and skills as one ZIP.</span></div></div>
+</section>
+<section class="wizard" id="wizard" aria-label="Workspace setup" hidden>
+ <div class="wizard-head"><div><span class="eyebrow" id="workspace-mode"></span><h1 id="workspace-label">Workspace setup</h1></div><div class="reset-controls"><button type="button" class="link" id="undo-reset" hidden>Undo reset</button><button type="button" class="link" id="sample">Reset setup</button></div></div>
+ <div class="layout">
+  <aside class="side" aria-label="Workspace progress"><nav id="steps" aria-label="Setup steps"></nav><div class="side-note"><strong>Saved in this tab</strong><p>Go back to edit any step. You decide when to open the ZIP in your AI tool.</p></div></aside>
+  <div class="panel">
+   <div class="panel-top"><span id="progress" class="eyebrow"></span><span id="stage-note" class="subtle"></span></div>
+   <p class="reset-status" id="reset-status" role="status"></p>
+   <div id="screen" class="screen"></div>
+   <div class="actions"><button type="button" class="secondary" id="back">Back</button><span id="error" role="alert"></span><button type="button" class="primary" id="next">Continue</button></div>
+  </div>
+ </div>
+</section>
+<footer><span>Workspace Foundry</span><span>Design workspace</span></footer>
+</main>
+<dialog id="workspace-processing" class="workspace-processing" aria-labelledby="analysis-title" aria-describedby="analysis-description">
+ <div id="processing-content" class="processing-content"></div>
+</dialog>
+<dialog id="engineering-message" class="workspace-processing engineering-message" aria-labelledby="engineering-title">
+ <section>
+  <div class="engineering-message-heading"><h2 id="engineering-title">What to ask engineering</h2><button id="close-engineering" type="button" aria-label="Close without copying">×</button></div>
+  <p>Copy this into your team chat or email. Foundry won’t send it for you.</p>
+  <label class="visually-hidden" for="engineering-text">Message to copy</label>
+  <textarea id="engineering-text" readonly rows="4"></textarea>
+  <p id="engineering-copy-error" role="status" hidden></p>
+  <div class="processing-footer"><button class="primary" id="copy-engineering" type="button">Copy and close</button></div>
+ </section>
+</dialog>
+<dialog id="engineering-import" class="workspace-processing engineering-message" aria-labelledby="engineering-import-title">
+ <section>
+  <div class="engineering-message-heading"><h2 id="engineering-import-title">Import front-end stack</h2><button id="close-engineering-import" type="button" aria-label="Close without applying">×</button></div>
+  <div id="engineering-import-editor">
+   <p>Paste your team’s notes or upload a Markdown or text file. Foundry will look for the front-end tools they named.</p>
+   <div class="engineering-source"><label for="engineering-import-file" class="secondary file-trigger">Choose .md or .txt file</label><input id="engineering-import-file" type="file" class="visually-hidden" accept=".md,.txt,text/markdown,text/plain" aria-describedby="engineering-file-name"><span id="engineering-file-name" class="subtle" role="status"></span></div>
+   <label for="engineering-import-text">Engineering notes</label>
+   <textarea id="engineering-import-text" rows="5" maxlength="12000" placeholder="Paste the reply here"></textarea>
+   <p id="engineering-import-error" class="reference-error" role="alert" hidden></p>
+  </div>
+  <section id="engineering-import-results" aria-labelledby="engineering-results-title" hidden></section>
+  <div class="processing-footer engineering-import-actions">
+   <button class="secondary" id="edit-engineering-notes" type="button" hidden>Edit notes</button>
+   <button class="primary" id="scan-engineering" type="button" disabled>Extract front-end stack</button>
+   <button class="primary" id="apply-engineering" type="button" hidden>Use this stack</button>
+  </div>
+ </section>
+</dialog>
+<p id="engineering-import-status" class="visually-hidden" role="status"></p>
+<p id="engineering-copy-status" class="visually-hidden" role="status"></p>
+</body></html>

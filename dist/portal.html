@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Benefits Explorer | Fictional Demo</title><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="./grove/css/styles.css"><link rel="stylesheet" href="./portal.css"><script src="./grove/web-components/grove.min.js" defer></script><script type="module" src="./portal-ui.mjs"></script></head><body>
+<a class="usa-skipnav" href="#main">Skip to main content</a>
+<header class="portal-head"><div class="grid-container display-flex flex-align-center flex-justify"><strong>Benefits Explorer</strong><a href="./">Back to workspace setup</a></div></header>
+<main class="grid-container" id="main">
+<div class="usa-alert usa-alert--info" aria-label="Demo notice"><div class="usa-alert__body"><p class="usa-alert__text"><strong>Fictional demonstration.</strong> Not an official New Jersey website. Do not enter personal data. This does not determine real eligibility.</p></div></div>
+<h1>Find support to explore</h1><p class="usa-intro">Browse fictional programs, then take a short, anonymous check to see what might be relevant.</p>
+<grove-divider></grove-divider>
+<section aria-labelledby="category-title"><h2 id="category-title">Discover programs</h2>
+<label for="category" class="usa-label">Filter by type of support</label><select class="usa-select" id="category"><option value="all">All programs</option><option value="food">Food</option><option value="housing">Housing</option><option value="utilities">Utilities</option></select>
+<p id="program-count" aria-live="polite"></p><ul class="usa-card-group" id="programs"></ul></section>
+<section id="check" hidden aria-labelledby="check-title"><grove-divider></grove-divider><h2 id="check-title" tabindex="-1">Quick check</h2><p id="selected"></p>
+<form id="questions" class="usa-form">
+<label class="usa-label" for="residency">For this scenario, does the household live in New Jersey?</label>
+<select class="usa-select" id="residency" required><option value="">Choose one</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select>
+<label class="usa-label" for="need">Does the household need this type of support?</label>
+<select class="usa-select" id="need" required><option value="">Choose one</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select>
+<button class="usa-button margin-top-3" type="submit">See demo result</button><button class="usa-button usa-button--outline margin-top-3" type="button" id="cancel">Cancel</button>
+</form></section>
+<section class="usa-alert usa-alert--info" id="result" hidden aria-labelledby="result-title"><div class="usa-alert__body"><h2 id="result-title" class="usa-alert__heading" tabindex="-1"></h2><p class="usa-alert__text" id="result-body"></p><button class="usa-button usa-button--outline margin-top-2" type="button" id="restart">Check another program</button></div></section>
+<footer class="margin-y-5"><small>Uses installed Grove design-system assets. Benefits and rules are invented for this proof of concept.</small></footer>
+</main></body></html>

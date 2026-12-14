@@ -1,0 +1,19 @@
+✔ sample analysis distinguishes Grove package fallback, Figma and unknowns (3.460673ms)
+✔ two distinct projects change prompts, scope, persona, mode and foundations (3.159365ms)
+✔ ZIP validates, extracts and runs native workspace readiness (118.996697ms)
+✔ workspace validation rejects credentials, unsupported URLs and unsafe archives (1.045646ms)
+✔ benefits flow covers filtered, plausible, unsure, no-match and missing-answer states (0.503598ms)
+✔ server loads app, portal and Grove bundle, does not fetch arbitrary source URLs (74.322322ms)
+✔ live route validates AI response through simulated provider transport (16.594921ms)
+✔ NJ demo has a complete baseline, including editable scope and persona (0.763027ms)
+✔ scope, environment, governance and skill edits stay editable, reactive and export correctly (0.98833ms)
+✔ reset restores identical deep baseline without keeping edited skills, approval or step (0.872788ms)
+✔ changing package or its version does not inherit the sample Grove component registry (0.466187ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 394.18707

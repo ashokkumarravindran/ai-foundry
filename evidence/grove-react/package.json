@@ -1,0 +1,1 @@
+{"name":"foundry-grove-react-check","private":true,"type":"module","dependencies":{"@lit/react":"1.0.8","@newjersey/njwds":"2.12.1","@types/react":"19.3.3","@types/react-dom":"19.3.0","react":"19.3.1","react-dom":"19.3.1","typescript":"7.0.2","vite":"8.4.2"},"scripts":{"verify":"tsc --noEmit && vite build"}}
