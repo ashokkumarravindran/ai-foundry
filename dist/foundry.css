@@ -449,6 +449,11 @@ html:has(#engineering-message[open]){overflow:hidden}
 #close-engineering:hover{background:var(--quiet)}
 .engineering-message p{color:var(--mute)}
 .engineering-message textarea{width:100%;color:var(--ink);background:#f8f9fc;border:1px solid var(--line);border-radius:8px;padding:12px;resize:vertical}
+.demo-intro-points{margin:2px 0 0;display:grid;gap:12px;background:var(--quiet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.demo-intro-points>div{display:grid;grid-template-columns:84px 1fr;gap:3px 14px}
+.demo-intro-points dt{font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.demo-intro-points dd{margin:0;color:var(--ink);line-height:1.4}
+@media(max-width:480px){.demo-intro-points>div{grid-template-columns:1fr}.demo-intro-points dt{margin-top:2px}}
 
 .starter-plan-summary{margin:10px 0 0}
 .starter-plan-summary>div{display:grid;grid-template-columns:minmax(8rem,9rem) minmax(0,1fr);align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
