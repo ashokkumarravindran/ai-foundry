@@ -78,6 +78,8 @@ test('server loads app, portal and Grove bundle, does not fetch arbitrary source
   const invalid=await fetch(url+'/api/analyze',{method:'POST',headers:{origin:'https://example.com','content-type':'application/json'},body:'{}'});assert.equal(invalid.status,403);
   const extractMissing=await fetch(url+'/api/extract',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({documents:[{name:'brief.md',text:'Goal: Help residents.'}]})});assert.equal(extractMissing.status,503);
   const extractInvalid=await fetch(url+'/api/extract',{method:'POST',headers:{origin:'https://example.com','content-type':'application/json'},body:'{}'});assert.equal(extractInvalid.status,403);
+  const stackMissing=await fetch(url+'/api/stack-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'Help residents.',stack:'React'})});assert.equal(stackMissing.status,503);
+  const stackInvalid=await fetch(url+'/api/stack-check',{method:'POST',headers:{origin:'https://example.com','content-type':'application/json'},body:'{}'});assert.equal(stackInvalid.status,403);
  });
 });
 test('live route validates AI response through simulated provider transport',async()=>{
@@ -122,6 +124,31 @@ test('extract route rejects oversized or empty document payloads before calling 
   const tooMany=await fetch(url+'/api/extract',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({documents:Array.from({length:7},(_,i)=>({name:'f'+i+'.md',text:'x'.repeat(50)}))})});
   assert.equal(tooMany.status,400);
   const credential=await fetch(url+'/api/extract',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({documents:[{name:'brief.md',text:'api_key: '+'x'.repeat(20)}]})});
+  assert.equal(credential.status,400);
+ });
+});
+test('stack-check route sends the goal and stack to a simulated provider and returns a readiness verdict',async()=>{
+ const verdict={ready:false,summary:'Missing a backend answer for saving reports.',gaps:['Backend or data store'],conflicts:[]};
+ await serverRun({key:'synthetic-fixture',fetcher:async (url,opt)=>{
+  assert.equal(url,'https://api.anthropic.com/v1/messages');
+  const body=JSON.parse(opt.body);
+  assert.match(body.messages[0].content,/Report potholes/);
+  assert.match(body.messages[0].content,/React, TypeScript/);
+  assert.match(body.messages[0].content,/not an architecture review/i);
+  return new Response(JSON.stringify({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify({verdict})}]}));
+ }},async url=>{
+  const r=await fetch(url+'/api/stack-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'Report potholes and track repair status.',type:'Responsive web app',stack:'React, TypeScript'})});
+  assert.equal(r.status,200);
+  assert.deepEqual((await r.json()).verdict,verdict);
+ });
+});
+test('stack-check route rejects a missing goal or stack before calling the provider',async()=>{
+ await serverRun({key:'synthetic-fixture',fetcher:()=>{throw Error('must not call the provider');}},async url=>{
+  const noStack=await fetch(url+'/api/stack-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'Report potholes.',stack:''})});
+  assert.equal(noStack.status,400);
+  const noGoal=await fetch(url+'/api/stack-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'',stack:'React'})});
+  assert.equal(noGoal.status,400);
+  const credential=await fetch(url+'/api/stack-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'api_key: '+'x'.repeat(20),stack:'React'})});
   assert.equal(credential.status,400);
  });
 });

@@ -2,7 +2,7 @@ import http from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {validateAI,aiPrompt,validateExtraction,extractionPrompt,containsCredential} from './dist/core.mjs';
+import {validateAI,aiPrompt,validateExtraction,extractionPrompt,validateStackCheck,stackCheckPrompt,containsCredential} from './dist/core.mjs';
 const root=fileURLToPath(new URL('./dist/',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png'};
 export function checkInput(p){
@@ -44,16 +44,29 @@ export async function askExtraction(input,fetcher=fetch,key=process.env.ANTHROPI
  if(!key)throw Error('Live AI is not configured.');
  return validateExtraction(await callModel(extractionPrompt(checkDocuments(input)),fetcher,key,1500));
 }
+export function checkStackInput(input){
+ if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Expected a stack-check payload.');
+ const {goal,type,stack}=input;
+ if(typeof goal!=='string'||!goal.trim()||goal.length>700)throw Error('Provide a project goal first.');
+ if(typeof stack!=='string'||!stack.trim()||stack.length>240)throw Error('Pick at least one front-end technology first.');
+ if(type!=null&&(typeof type!=='string'||type.length>120))throw Error('Invalid project type.');
+ if(containsCredential(goal)||containsCredential(stack)||containsCredential(type||''))throw Error('Remove apparent credentials before checking the stack.');
+ return {goal,type:type||'',stack};
+}
+export async function askStackCheck(input,fetcher=fetch,key=process.env.ANTHROPIC_API_KEY){
+ if(!key)throw Error('Live AI is not configured.');
+ return validateStackCheck(await callModel(stackCheckPrompt(checkStackInput(input)),fetcher,key,700));
+}
 export function makeServer({fetcher=fetch,key=process.env.ANTHROPIC_API_KEY}={}){
  const reply=(res,code,body,type='application/json; charset=utf-8')=>{res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; connect-src 'self'; form-action 'self'"});res.end(type.startsWith('application/json')?JSON.stringify(body):body);};
  return http.createServer(async(req,res)=>{
   try{
    const u=new URL(req.url,'http://127.0.0.1');
    if(req.method==='GET'&&u.pathname==='/api/status')return reply(res,200,{live:!!key});
-   if(req.method==='POST'&&(u.pathname==='/api/analyze'||u.pathname==='/api/extract')){
+   if(req.method==='POST'&&(u.pathname==='/api/analyze'||u.pathname==='/api/extract'||u.pathname==='/api/stack-check')){
     const port=req.socket.localPort,expected=['127.0.0.1:'+port,'localhost:'+port];if(!expected.includes(req.headers.host)||req.headers.origin!=='http://'+req.headers.host||!/^application\/json(?:\s*;|$)/.test(req.headers['content-type']||''))return reply(res,403,{error:'Only same-origin local API calls are allowed.'});
     if(!key)return reply(res,503,{error:'Live AI is not configured. Use manual entry instead.'});
-    const cap=u.pathname==='/api/extract'?600000:65000;
+    const cap=u.pathname==='/api/extract'?600000:u.pathname==='/api/stack-check'?20000:65000;
     let n=0;const chunks=[];for await(const c of req){n+=c.length;if(n>cap){reply(res,413,{error:'Project input too large.'});return;}chunks.push(c);}
     let input;try{input=JSON.parse(Buffer.concat(chunks));}catch(e){return reply(res,400,{error:'Could not read the submitted request.'});}
     if(u.pathname==='/api/extract'){
@@ -61,6 +74,13 @@ export function makeServer({fetcher=fetch,key=process.env.ANTHROPIC_API_KEY}={})
      catch(e){
       if(/^(?:Add |Each |Combined |Remove )/.test(e.message))return reply(res,400,{error:e.message});
       return reply(res,502,{error:e.message.startsWith('Provider ')?e.message:'The configured provider did not return usable extraction.'});
+     }
+    }
+    if(u.pathname==='/api/stack-check'){
+     try{return reply(res,200,{verdict:await askStackCheck(input,fetcher,key)});}
+     catch(e){
+      if(/^(?:Provide |Pick |Invalid |Remove )/.test(e.message))return reply(res,400,{error:e.message});
+      return reply(res,502,{error:e.message.startsWith('Provider ')?e.message:'The configured provider did not return a usable stack check.'});
      }
     }
     try{input=checkInput(input);}catch(e){return reply(res,400,{error:e.message});}

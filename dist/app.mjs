@@ -167,7 +167,7 @@ function intake(){
 }
 const progressDialog=$('workspace-processing');
 const progressContent=$('processing-content');
-const progressLabel={context:'PROJECT INTAKE',design:'DESIGN SYSTEM',generation:'WORKSPACE EXPORT',live:'WORKSPACE REVIEW'};
+const progressLabel={context:'PROJECT INTAKE',stack:'BUILD CONTEXT',design:'DESIGN SYSTEM',generation:'WORKSPACE EXPORT',live:'WORKSPACE REVIEW'};
 function analysisView(a){
  const busy=a.phases.length===1;
  return `<section class="analysis-panel processing-panel" aria-labelledby="analysis-title">
@@ -257,7 +257,7 @@ function runContext(prefix=''){
   }
   const demoDefaults=sampleSetupDefaults({documents:docs,alreadyStarted:state.contextDoneBefore,projectRepo:p.projectRepo,runtime:p.runtime,outputs:outputChoices.map(([value])=>value),assistance:assistOptions});
   if(demoDefaults)for(const [key,value] of Object.entries(demoDefaults))apply(key,value);
-  state.documents.push(...docs);state.contextFacts=Object.keys(found).length;state.contextVerdict=null;stagedFiles=[];overwrite=false;
+  state.documents.push(...docs);state.contextFacts=Object.keys(found).length;state.contextVerdict=null;state.stackVerdict=null;stagedFiles=[];overwrite=false;
   finishContext(prefix+(issues.length?[...new Set(issues)].join(' '):''));
  });
 }
@@ -271,7 +271,7 @@ function applyExtraction(found,verdict,context){
   state.imports=[...new Set([...state.imports,key])];
  }
  const docs=context.map(doc=>({id:doc.id,name:doc.name,detail:affected?'Analyzed with live AI · '+doc.detail:'No matching details found',keys:Object.keys(found)}));
- state.documents.push(...docs);state.contextFacts=Object.keys(found).length;state.contextVerdict=verdict||null;stagedFiles=[];overwrite=false;
+ state.documents.push(...docs);state.contextFacts=Object.keys(found).length;state.contextVerdict=verdict||null;state.stackVerdict=null;stagedFiles=[];overwrite=false;
  finishContext('');
 }
 function runContextAI(){
@@ -295,6 +295,28 @@ function runContextAI(){
    endStages(true);
    state.contextVerdict=null;
    runContext('Live document analysis was unavailable, so Foundry used the built-in reader instead. '+err.message+' ');
+  }
+ })();
+}
+function runStackCheck(){
+ if(analysis||!p.stack.trim())return;
+ const abort=new AbortController();
+ const run=beginStages('stack','Checking your stack.','Foundry is asking the configured AI provider whether this stack is enough to start building.',[
+  'Sending your stack to the provider','Waiting for the provider’s response'
+ ],()=>abort.abort());
+ if(!run)return;
+ (async()=>{
+  try{
+   const signal=AbortSignal.any([abort.signal,AbortSignal.timeout(45000)]);
+   const response=await fetch('/api/stack-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal:p.goal,type:p.type,stack:p.stack}),signal});
+   const data=await response.json();if(!response.ok)throw Error(data.error||'Stack check failed.');
+   if(analysis!==run)return;
+   endStages();state.stackVerdict=data.verdict;save();refreshSection('tech-section',technicalSection(),'stack-summary-title');
+  }catch(err){
+   if(analysis!==run)return;
+   endStages(true);
+   notice='Stack check was unavailable. '+err.message;
+   render(true);
   }
  })();
 }
@@ -347,13 +369,15 @@ const stackHasSummary=()=>stackDraft===null&&!stackValidation(p.stack)&&!state.c
 function stackSection(){
  if(!stackHasSummary())return technologyTags();
  const tools=describeStack(p.stack);
+ const showCheck=state.kind!=='demo'&&api;
  return `<section class="stack-summary" id="technology-picker" aria-labelledby="stack-summary-title">
  <div class="stack-summary-top">
   <div><div class="stack-summary-heading"><h3 id="stack-summary-title" tabindex="-1" aria-describedby="stack-saved-status">Front-end stack</h3><span id="stack-saved-status">${resultMark('Stack added')}</span></div>
   <p>These tools tell your AI partner how your team builds screens.</p></div>
-  <button class="secondary" type="button" id="edit-technology-stack">Edit stack</button>
+  <div class="stack-summary-actions">${showCheck?`<button class="secondary" type="button" id="check-stack" ${analysis?'disabled':''}>${state.stackVerdict?'Recheck stack':'Check stack'}</button>`:''}<button class="secondary" type="button" id="edit-technology-stack">Edit stack</button></div>
  </div>
  <dl class="stack-tool-guide">${tools.map(({name,purpose})=>`<div><dt>${h(name)}</dt><dd>${h(purpose)}</dd></div>`).join('')}</dl>
+ ${state.stackVerdict?verdictCard(state.stackVerdict):''}
  </section>`;
 }
 function technologyTags(){
@@ -498,7 +522,7 @@ $('scan-engineering').onclick=()=>{
 $('apply-engineering').onclick=()=>{
  const stack=proposedEngineering;if(!stack||step!==1)return;
  stackDraft=null;apply('stack',stack.join(', '));apply('stackStatus','');
- state.imports=state.imports.filter(k=>k!=='stack');delete state.fieldSources.stack;delete state.conflicts.stack;
+ state.imports=state.imports.filter(k=>k!=='stack');delete state.fieldSources.stack;delete state.conflicts.stack;state.stackVerdict=null;
  save();engineeringImport.close();
  error.textContent='';refreshSection('tech-section',technicalSection(),'stack-summary-title');
  $('engineering-import-status').textContent='Front-end stack updated.';
@@ -927,6 +951,7 @@ host.onclick=async e=>{
   if(containsCredential(name+' '+instructions)){$('custom-error').textContent='Remove apparent credentials before adding this skill.';return;}
   apply('customName',name);apply('custom',instructions);customForm=false;refreshCustom('edit-custom');return;
  }
+ if(b.id==='check-stack'){runStackCheck();return;}
  if(b.id==='edit-technology-stack'){
   stackDraft=p.stack;refreshSection('technology-picker',technologyTags(),'technology-search');updateTechnologyOptions(false);return;
  }
@@ -937,7 +962,7 @@ host.onclick=async e=>{
   const problem=stackValidation(stackDraft);
   if(problem){const note=$('validation-stack-edit');note.textContent=problem;note.hidden=false;$('technology-search').focus();return;}
   apply('stack',stackDraft);apply('stackStatus','');
-  state.imports=state.imports.filter(key=>key!=='stack');delete state.fieldSources.stack;delete state.conflicts.stack;
+  state.imports=state.imports.filter(key=>key!=='stack');delete state.fieldSources.stack;delete state.conflicts.stack;state.stackVerdict=null;
   stackDraft=null;save();error.textContent='';refreshSection('tech-section',technicalSection(),'stack-summary-title');return;
  }
  if(b.dataset.techRemove){pickTechnology(b.dataset.techRemove,true);return;}

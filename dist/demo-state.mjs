@@ -48,10 +48,9 @@ export function restored(raw){
   if(['links','ask'].includes(saved.designRoute))next.designRoute=saved.designRoute;
   if(typeof saved.techReviewed==='string'&&saved.techReviewed.length<1600&&!containsCredential(saved.techReviewed))next.techReviewed=saved.techReviewed;
   if(Number.isInteger(saved.contextFacts)&&saved.contextFacts>=0&&saved.contextFacts<60)next.contextFacts=saved.contextFacts;
-  if(saved.contextVerdict&&typeof saved.contextVerdict==='object'){
-   const v=saved.contextVerdict,strList=(a,n,len)=>Array.isArray(a)&&a.length<=n&&a.every(x=>typeof x==='string'&&x.length<=len);
-   if(typeof v.ready==='boolean'&&typeof v.summary==='string'&&v.summary.length<=160&&!containsCredential(v.summary)&&strList(v.gaps,5,80)&&strList(v.conflicts,5,100))next.contextVerdict=v;
-  }
+  const validVerdict=v=>{const strList=(a,n,len)=>Array.isArray(a)&&a.length<=n&&a.every(x=>typeof x==='string'&&x.length<=len);return v&&typeof v==='object'&&typeof v.ready==='boolean'&&typeof v.summary==='string'&&v.summary.length<=160&&!containsCredential(v.summary)&&strList(v.gaps,5,80)&&strList(v.conflicts,5,100);};
+  if(validVerdict(saved.contextVerdict))next.contextVerdict=saved.contextVerdict;
+  if(validVerdict(saved.stackVerdict))next.stackVerdict=saved.stackVerdict;
   if(typeof saved.designReviewed==='string'&&saved.designReviewed.length<6500&&!containsCredential(saved.designReviewed))next.designReviewed=saved.designReviewed;
   if(['upload','paste'].includes(saved.intakeRoute))next.intakeRoute=saved.intakeRoute;
   if(Array.isArray(saved.documents))next.documents=saved.documents.filter(d=>d&&typeof d.id==='string'&&typeof d.name==='string'&&!containsCredential(d.name)).slice(0,6).map(d=>({id:d.id.slice(0,70),name:d.name.slice(0,150),detail:String(d.detail||'').slice(0,80),keys:Array.isArray(d.keys)?d.keys.filter(k=>Object.hasOwn(sample,k)):[]}));
