@@ -430,19 +430,22 @@ function stackSection(){
 }
 function technologyTags(){
  const {picked,unmatched}=parseTechnology(stackDraftValue());
- return `<div class="field technology-picker" id="technology-picker">
- <fieldset class="analysis-links reference-editor" aria-describedby="technology-hint"><legend class="visually-hidden">Front-end technologies</legend>
- <div class="reference-editor-intro"><h3>Front-end technologies${requiredMark}</h3>
- <p class="section-help" id="technology-hint">Add the front-end tools your team has confirmed. ${engineeringLink('stack')}</p>
- <p class="section-help engineering-import-link">Already have the stack from engineering? <button class="inline-help-link" type="button" id="open-engineering-import">Paste or upload their reply</button></p></div>
+ const confirmed=!stackValidation(p.stack)&&!state.conflicts.stack;
+ return `<section class="stack-summary" id="technology-picker" aria-labelledby="stack-summary-title">
+ <div class="stack-summary-top">
+  <div><div class="stack-summary-heading"><h3 id="stack-summary-title" tabindex="-1" aria-describedby="stack-saved-status">Front-end stack</h3><span id="stack-saved-status">${confirmed?resultMark('Stack added'):''}</span></div>
+  <p>These tools tell your AI partner how your team builds screens.</p></div>
+ </div>
  <div class="reference-editor-body">
+ <p class="section-help" id="technology-hint">Add the front-end tools your team has confirmed. ${engineeringLink('stack')}</p>
+ <p class="section-help engineering-import-link">Already have the stack from engineering? <button class="inline-help-link" type="button" id="open-engineering-import">Paste or upload their reply</button></p>
  <label class="visually-hidden" for="technology-search">Search front-end technologies</label>
  <ul class="technology-tags" aria-label="Selected technologies">${picked.map(name=>`<li><span>${h(name)}</span><button type="button" data-tech-remove="${h(name)}" aria-label="Remove ${h(name)}">×</button></li>`).join('')}</ul>
  ${unmatched.length?decisionNotice(`<p>Foundry couldn’t match these names. Confirm them with engineering before relying on them.</p><ul class="technology-tags">${unmatched.map((name,i)=>`<li><span>${h(name)}</span><button type="button" data-remove-unmatched="${i}" aria-label="Remove unconfirmed ${h(name)}">×</button></li>`).join('')}</ul>`):''}
  <div class="technology-search"><input type="text" id="technology-search" placeholder="Search, e.g. React" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-required="true" aria-controls="technology-options" aria-expanded="false" aria-describedby="technology-hint validation-stack-edit validation-stack"><div id="technology-options" class="technology-options" role="listbox" aria-label="Matching technologies" hidden></div><p class="visually-hidden" id="technology-status" role="status"></p></div>
  <p class="reference-error" id="validation-stack-edit" role="alert" hidden></p></div>
- ${stackDraft!==null?`<div class="reference-editor-actions actions-end">${!stackValidation(p.stack)&&!state.conflicts.stack?'<button class="secondary" type="button" id="cancel-technology-stack">Cancel</button>':''}<button class="primary" type="button" id="save-technology-stack">${state.stackVerdict?'Reanalyze stack':'Analyze stack'}</button></div>`:''}
- </fieldset></div>`;
+ ${stackDraft!==null?`<div class="reference-editor-actions actions-end">${confirmed?'<button class="secondary" type="button" id="cancel-technology-stack">Cancel</button>':''}<button class="primary" type="button" id="save-technology-stack">${state.stackVerdict?'Reanalyze stack':'Analyze stack'}</button></div>`:''}
+ </section>`;
 }
 function updateTechnologyOptions(open=true){
  const q=$('technology-search'),box=$('technology-options');if(!q||!box)return;

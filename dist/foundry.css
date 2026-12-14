@@ -267,7 +267,6 @@ fieldset.analysis-links{min-width:0}fieldset.analysis-links legend{padding:0 4px
 .inline-analysis .link{justify-self:start}
 .inline-analysis .analysis-tracks{gap:5px}
 .refresh-hint{margin-top:12px}
-.technology-picker{margin-top:14px}
 .technology-tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .technology-tags:empty{display:none}
 .technology-tags li{display:inline-flex;align-items:center;gap:2px;border:1px solid #dae0f8;background:#f1f4ff;border-radius:7px;padding-left:9px;color:var(--blue-dark);font-size:.9rem}
@@ -438,7 +437,7 @@ body:has(#workspace-processing[data-kind=context][open]) .top{position:fixed;ins
 .repo-option.is-selected .repo-title{color:#182b64;font-weight:680}
 .repo-option .repo-effect{margin:3px 0 0 26px;color:#485772;font-size:.9rem;line-height:1.48}
 .repo-option .field{margin:12px 0 1px 26px}
-.technology-picker .section-help{max-width:none;width:100%;line-height:1.55}
+.reference-editor-body .section-help{max-width:none;width:100%;line-height:1.55;margin:0 0 8px}
 .inline-help-link{padding:0;border:0;background:none;font:inherit;color:var(--blue-dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .inline-help-link:hover{color:var(--blue)}
 html:has(#engineering-message[open]){overflow:hidden}
@@ -470,7 +469,6 @@ html:has(#engineering-message[open]){overflow:hidden}
 .reference-editor-intro{padding:14px 16px 13px;background:#f5f7fc;border-bottom:1px solid #e2e8f3}
 .reference-editor-intro h3{margin:0 0 4px;font-size:1.04rem;letter-spacing:-.012em}
 .reference-editor-intro .section-help{margin:0;max-width:none}
-.reference-editor-intro .section-help+.section-help{margin-top:8px}
 .reference-editor .reference-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:start;gap:10px;margin:0;padding:12px 16px;border-bottom:1px solid #e8edf5}
 .reference-editor .reference-row:focus-within{background:#fafbff}
 .reference-icon{margin-top:3px;display:grid;place-items:center;width:34px;height:34px;border:1px solid #dce5fa;border-radius:9px;background:#eef3ff;color:#314ba1}
@@ -517,7 +515,6 @@ html:has(#engineering-import[open]){overflow:hidden}
 #engineering-import-results h3{margin-bottom:5px}
 #engineering-import-results .decision-notice{margin:8px 0 0}
 #engineering-import-results .decision-notice ul{margin:4px 0 0;padding-inline-start:1.2rem}
-.technology-picker .engineering-import-link{margin-top:0}
 
 /* Keep step navigation in view without taking it out of the wizard layout. */
 .wizard:not(.context-stage) .side{
@@ -575,6 +572,7 @@ html:has(#engineering-import[open]){overflow:hidden}
 .reference-editor-body .technology-search{margin-top:10px}
 .reference-editor-body+.reference-editor-actions{border-top:1px solid #e8edf5}
 .reference-editor-actions.actions-end{justify-content:flex-end}
+.stack-summary>.reference-editor-actions:last-child{border-radius:0 0 11px 11px}
 @media(max-width:500px){
  .stack-summary-top{padding:12px}
  .stack-tool-guide{padding-inline:12px}
