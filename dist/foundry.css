@@ -570,6 +570,7 @@ html:has(#engineering-import[open]){overflow:hidden}
 .stack-tool-guide dd{margin:0;color:var(--mute);line-height:1.42}
 .reference-editor-body{padding:14px 16px}
 .reference-editor-body .technology-search{margin-top:10px}
+.reference-editor-body .technology-search+.technology-tags{margin-top:10px}
 .reference-editor-body+.reference-editor-actions{border-top:1px solid #e8edf5}
 .reference-editor-actions.actions-end{justify-content:flex-end}
 .stack-summary>.reference-editor-actions:last-child{border-radius:0 0 11px 11px}
