@@ -57,7 +57,7 @@ export function makeServer({fetcher=fetch,key=process.env.ANTHROPIC_API_KEY}={})
     let n=0;const chunks=[];for await(const c of req){n+=c.length;if(n>cap){reply(res,413,{error:'Project input too large.'});return;}chunks.push(c);}
     let input;try{input=JSON.parse(Buffer.concat(chunks));}catch(e){return reply(res,400,{error:'Could not read the submitted request.'});}
     if(u.pathname==='/api/extract'){
-     try{return reply(res,200,{found:await askExtraction(input,fetcher,key)});}
+     try{return reply(res,200,await askExtraction(input,fetcher,key));}
      catch(e){
       if(/^(?:Add |Each |Combined |Remove )/.test(e.message))return reply(res,400,{error:e.message});
       return reply(res,502,{error:e.message.startsWith('Provider ')?e.message:'The configured provider did not return usable extraction.'});

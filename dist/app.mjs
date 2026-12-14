@@ -257,11 +257,11 @@ function runContext(prefix=''){
   }
   const demoDefaults=sampleSetupDefaults({documents:docs,alreadyStarted:state.contextDoneBefore,projectRepo:p.projectRepo,runtime:p.runtime,outputs:outputChoices.map(([value])=>value),assistance:assistOptions});
   if(demoDefaults)for(const [key,value] of Object.entries(demoDefaults))apply(key,value);
-  state.documents.push(...docs);state.contextFacts=Object.keys(found).length;stagedFiles=[];overwrite=false;
+  state.documents.push(...docs);state.contextFacts=Object.keys(found).length;state.contextVerdict=null;stagedFiles=[];overwrite=false;
   finishContext(prefix+(issues.length?[...new Set(issues)].join(' '):''));
  });
 }
-function applyExtraction(found,context){
+function applyExtraction(found,verdict,context){
  if(found.stack){const {picked,unmatched}=parseTechnology(found.stack);found.stack=[...picked,...unmatched].join(', ');}
  let affected=0;
  for(const [key,val] of Object.entries(found)){
@@ -271,7 +271,7 @@ function applyExtraction(found,context){
   state.imports=[...new Set([...state.imports,key])];
  }
  const docs=context.map(doc=>({id:doc.id,name:doc.name,detail:affected?'Analyzed with live AI · '+doc.detail:'No matching details found',keys:Object.keys(found)}));
- state.documents.push(...docs);state.contextFacts=Object.keys(found).length;stagedFiles=[];overwrite=false;
+ state.documents.push(...docs);state.contextFacts=Object.keys(found).length;state.contextVerdict=verdict||null;stagedFiles=[];overwrite=false;
  finishContext('');
 }
 function runContextAI(){
@@ -289,18 +289,28 @@ function runContextAI(){
    const response=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({documents}),signal});
    const data=await response.json();if(!response.ok)throw Error(data.error||'Extraction failed.');
    if(analysis!==run)return;
-   endStages();applyExtraction(data.found,context);
+   endStages();applyExtraction(data.found,data.verdict,context);
   }catch(err){
    if(analysis!==run)return;
    endStages(true);
+   state.contextVerdict=null;
    runContext('Live document analysis was unavailable, so Foundry used the built-in reader instead. '+err.message+' ');
   }
  })();
 }
+function verdictCard(v){
+ if(!v)return '';
+ return `<section class="review-callout verdict-card ${v.ready?'verdict-ready':'verdict-gap'}">`+
+  (v.ready?resultMark('Ready to design'):'<span class="eyebrow">NEEDS A LITTLE MORE</span>')+
+  `<h3>${h(v.summary)}</h3>`+
+  (v.gaps.length?`<p class="verdict-line"><strong>Missing:</strong> ${h(v.gaps.join(', '))}</p>`:'')+
+  (v.conflicts.length?`<p class="verdict-line verdict-conflict"><strong>Check:</strong> ${h(v.conflicts.join(', '))}</p>`:'')+
+  `</section>`;
+}
 function project(){
  const existing=p.entry==='existing', poc=p.entry==='poc';
  return intro('Project essentials','Review the details Foundry pulled from your files and change anything that isn’t right.')+
- (state.documents.length?`<section class="review-callout">${state.contextFacts?resultMark('Project files reviewed'):'<span class="eyebrow">PROJECT SUMMARY</span>'}<h3>${state.contextFacts?'Your project setup is prefilled.':'Your setup is ready to complete.'}</h3><p>${state.contextFacts?'Review what Foundry filled in and edit anything that isn’t right.':'These files didn’t contain clearly labeled setup details. You can enter the project essentials here.'}</p></section>`:'')+
+ (state.contextVerdict?verdictCard(state.contextVerdict):state.documents.length?`<section class="review-callout">${state.contextFacts?resultMark('Project files reviewed'):'<span class="eyebrow">PROJECT SUMMARY</span>'}<h3>${state.contextFacts?'Your project setup is prefilled.':'Your setup is ready to complete.'}</h3><p>${state.contextFacts?'Review what Foundry filled in and edit anything that isn’t right.':'These files didn’t contain clearly labeled setup details. You can enter the project essentials here.'}</p></section>`:'')+
  `<div class="group-actions"><button class="link" type="button" id="edit-context">Back to project sources</button></div>`+
  sub('Goals and audience','Confirm who you’re designing for and how you’ll know the design works.',
   sourceLine(['name','goal','audience','userGroups','success'])+
