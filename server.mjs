@@ -2,7 +2,7 @@ import http from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {validateAI,aiPrompt,containsCredential} from './dist/core.mjs';
+import {validateAI,aiPrompt,validateExtraction,extractionPrompt,containsCredential} from './dist/core.mjs';
 const root=fileURLToPath(new URL('./dist/',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png'};
 export function checkInput(p){
@@ -14,13 +14,35 @@ export function checkInput(p){
  if(!p.name.trim()||!p.goal.trim())throw Error('Provide a project name and goal first.');
  return p;
 }
-export async function askProvider(input,fetcher=fetch,key=process.env.ANTHROPIC_API_KEY){
- if(!key)throw Error('Live AI is not configured.');
- const resp=await fetcher('https://api.anthropic.com/v1/messages',{method:'POST',redirect:'error',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model:process.env.CLAUDE_MODEL||'claude-haiku-4-5-20251001',max_tokens:1500,messages:[{role:'user',content:aiPrompt(checkInput(input))}]}),signal:AbortSignal.timeout(40000)});
+async function callModel(prompt,fetcher,key,maxTokens){
+ const resp=await fetcher('https://api.anthropic.com/v1/messages',{method:'POST',redirect:'error',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model:process.env.CLAUDE_MODEL||'claude-haiku-4-5-20251001',max_tokens:maxTokens,messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(40000)});
  if(!resp.ok)throw Error('Provider returned HTTP '+resp.status+'. Check configured access or use sample mode.');
  const result=await resp.json();if(result.stop_reason!=='end_turn')throw Error('Provider did not complete the analysis.');
  let t=result.content.filter(x=>x.type==='text').map(x=>x.text).join('\n').trim();const fence=t.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);if(fence)t=fence[1];
- return validateAI(JSON.parse(t));
+ return JSON.parse(t);
+}
+export async function askProvider(input,fetcher=fetch,key=process.env.ANTHROPIC_API_KEY){
+ if(!key)throw Error('Live AI is not configured.');
+ return validateAI(await callModel(aiPrompt(checkInput(input)),fetcher,key,1500));
+}
+export function checkDocuments(input){
+ if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Expected a document payload.');
+ const documents=input.documents;
+ if(!Array.isArray(documents)||!documents.length||documents.length>6)throw Error('Add 1 to 6 project documents.');
+ let total=0;
+ const out=documents.map(d=>{
+  if(!d||typeof d.name!=='string'||!d.name.trim()||d.name.length>150)throw Error('Each document needs a short name.');
+  if(typeof d.text!=='string'||!d.text.trim()||d.text.length>100000)throw Error('Each document must be under 100,000 characters of text.');
+  if(containsCredential(d.name)||containsCredential(d.text))throw Error('Remove apparent credentials before live analysis.');
+  total+=d.text.length;
+  return {name:d.name,text:d.text};
+ });
+ if(total>250000)throw Error('Combined document text is too large.');
+ return out;
+}
+export async function askExtraction(input,fetcher=fetch,key=process.env.ANTHROPIC_API_KEY){
+ if(!key)throw Error('Live AI is not configured.');
+ return validateExtraction(await callModel(extractionPrompt(checkDocuments(input)),fetcher,key,1500));
 }
 export function makeServer({fetcher=fetch,key=process.env.ANTHROPIC_API_KEY}={}){
  const reply=(res,code,body,type='application/json; charset=utf-8')=>{res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; connect-src 'self'; form-action 'self'"});res.end(type.startsWith('application/json')?JSON.stringify(body):body);};
@@ -28,11 +50,20 @@ export function makeServer({fetcher=fetch,key=process.env.ANTHROPIC_API_KEY}={})
   try{
    const u=new URL(req.url,'http://127.0.0.1');
    if(req.method==='GET'&&u.pathname==='/api/status')return reply(res,200,{live:!!key});
-   if(req.method==='POST'&&u.pathname==='/api/analyze'){
+   if(req.method==='POST'&&(u.pathname==='/api/analyze'||u.pathname==='/api/extract')){
     const port=req.socket.localPort,expected=['127.0.0.1:'+port,'localhost:'+port];if(!expected.includes(req.headers.host)||req.headers.origin!=='http://'+req.headers.host||!/^application\/json(?:\s*;|$)/.test(req.headers['content-type']||''))return reply(res,403,{error:'Only same-origin local API calls are allowed.'});
-    if(!key)return reply(res,503,{error:'Live AI is not configured. Use deterministic sample mode.'});
-    let n=0;const chunks=[];for await(const c of req){n+=c.length;if(n>65000){reply(res,413,{error:'Project input too large.'});return;}chunks.push(c);}
-    let input;try{input=checkInput(JSON.parse(Buffer.concat(chunks)));}catch(e){return reply(res,400,{error:e.message});}
+    if(!key)return reply(res,503,{error:'Live AI is not configured. Use manual entry instead.'});
+    const cap=u.pathname==='/api/extract'?600000:65000;
+    let n=0;const chunks=[];for await(const c of req){n+=c.length;if(n>cap){reply(res,413,{error:'Project input too large.'});return;}chunks.push(c);}
+    let input;try{input=JSON.parse(Buffer.concat(chunks));}catch(e){return reply(res,400,{error:'Could not read the submitted request.'});}
+    if(u.pathname==='/api/extract'){
+     try{return reply(res,200,{found:await askExtraction(input,fetcher,key)});}
+     catch(e){
+      if(/^(?:Add |Each |Combined |Remove )/.test(e.message))return reply(res,400,{error:e.message});
+      return reply(res,502,{error:e.message.startsWith('Provider ')?e.message:'The configured provider did not return usable extraction.'});
+     }
+    }
+    try{input=checkInput(input);}catch(e){return reply(res,400,{error:e.message});}
     try{return reply(res,200,{analysis:await askProvider(input,fetcher,key)});}catch(e){return reply(res,502,{error:e.message.startsWith('Provider ') ? e.message:'The configured provider did not return usable analysis.'});}
    }
    if(req.method!=='GET'||u.pathname.startsWith('/api/'))return reply(res,404,{error:'Not found.'});

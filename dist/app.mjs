@@ -47,7 +47,7 @@ const setupViewKey=demoStorageKey+':screen';
 let wasInWizard=false;
 try{wasInWizard=sessionStorage.getItem(setupViewKey)==='wizard';const previous=sessionStorage.getItem(demoStorageKey);if(previous){state=restored(previous);state.kind=state.kind||'demo';}}catch{}
 const pretty=s=>String(s||'').replace(/ \((?:not validated|not connected|Figma not connected)\)$/,'');
-function using(s){stackDraft=null;state=s;s.workspaceId??=crypto.randomUUID();p=s.profile;step=s.step;max=s.max;state.kind='demo';p.entry='new';activeDesignPath=s.activeDesignPath==='none'?'none':s.activeDesignPath?'enter':null;if(!s.designEvidenceV2){s.designReviewed=undefined;s.designEvidenceV2=true;if(step>2&&s.contextDone!==false)step=2;}designDraft=s.designDraft??null;noLibraryDraft=s.noLibraryDraft??null;if(state.designRoute==='ask')state.designRoute='links';state.sources??=sources.filter(([k])=>p[k]).map(([k])=>k);state.systemMode??=(p.designSystem||state.sources.length?'known':undefined);state.imports??=[];state.documents??=[];state.fieldSources??={};state.conflicts??={};p.output=normalizedOutputs(p.output);p.approved=false;state.visited??=[0];if(step>1&&s.contextDone!==false&&(validateStep(1,p)||state.conflicts.stack))step=1;}
+function using(s){stackDraft=null;state=s;s.workspaceId??=crypto.randomUUID();p=s.profile;step=s.step;max=s.max;state.kind=state.kind||'demo';p.entry='new';activeDesignPath=s.activeDesignPath==='none'?'none':s.activeDesignPath?'enter':null;if(!s.designEvidenceV2){s.designReviewed=undefined;s.designEvidenceV2=true;if(step>2&&s.contextDone!==false)step=2;}designDraft=s.designDraft??null;noLibraryDraft=s.noLibraryDraft??null;if(state.designRoute==='ask')state.designRoute='links';state.sources??=sources.filter(([k])=>p[k]).map(([k])=>k);state.systemMode??=(p.designSystem||state.sources.length?'known':undefined);state.imports??=[];state.documents??=[];state.fieldSources??={};state.conflicts??={};p.output=normalizedOutputs(p.output);p.approved=false;state.visited??=[0];if(step>1&&s.contextDone!==false&&(validateStep(1,p)||state.conflicts.stack))step=1;}
 if(state)using(state);
 function save(){
  if(!state)return;state.step=step;state.max=max;state.designDraft=designDraft;state.noLibraryDraft=noLibraryDraft;state.activeDesignPath=activeDesignPath;
@@ -96,6 +96,7 @@ async function preloadProjectFiles(){
 function resetImport(){requestId++;importBusy=false;stagedFiles=[];overwrite=false;importStatus='';noLibraryDraft=null;customForm=false;}
 $('home-link').onclick=()=>surface('landing');
 $('open-demo').onclick=()=>start('demo');
+$('open-own').onclick=()=>start('blank');
 
 const selected=r=>skillSelection(r.skills,state.overrides);
 const designKey=()=>JSON.stringify([p.designDecision,...designValues()]);
@@ -230,7 +231,7 @@ function finishContext(msg){
  state.contextDoneBefore=true;state.contextDone=true;step=0;returnToReview=false;notice=msg;
  save();render(true);window.scrollTo(0,0);
 }
-function runContext(){
+function runContext(prefix=''){
  if(importBusy||analysis||!stagedFiles.length)return;
  const context=[...stagedFiles];
  runStages('context','Reading your project files.','Foundry is turning the files into an editable setup. Your originals won’t change.',[
@@ -257,8 +258,44 @@ function runContext(){
   const demoDefaults=sampleSetupDefaults({documents:docs,alreadyStarted:state.contextDoneBefore,projectRepo:p.projectRepo,runtime:p.runtime,outputs:outputChoices.map(([value])=>value),assistance:assistOptions});
   if(demoDefaults)for(const [key,value] of Object.entries(demoDefaults))apply(key,value);
   state.documents.push(...docs);state.contextFacts=Object.keys(found).length;stagedFiles=[];overwrite=false;
-  finishContext(issues.length?[...new Set(issues)].join(' '):'');
+  finishContext(prefix+(issues.length?[...new Set(issues)].join(' '):''));
  });
+}
+function applyExtraction(found,context){
+ if(found.stack){const {picked,unmatched}=parseTechnology(found.stack);found.stack=[...picked,...unmatched].join(', ');}
+ let affected=0;
+ for(const [key,val] of Object.entries(found)){
+  if(!val||state.contextDoneBefore&&!overwrite&&p[key]?.trim())continue;
+  if(apply(key,val,false))affected++;
+  state.fieldSources[key]=context.map(x=>x.id).slice(0,6);
+  state.imports=[...new Set([...state.imports,key])];
+ }
+ const docs=context.map(doc=>({id:doc.id,name:doc.name,detail:affected?'Analyzed with live AI · '+doc.detail:'No matching details found',keys:Object.keys(found)}));
+ state.documents.push(...docs);state.contextFacts=Object.keys(found).length;stagedFiles=[];overwrite=false;
+ finishContext('');
+}
+function runContextAI(){
+ if(importBusy||analysis||!stagedFiles.length)return;
+ const context=[...stagedFiles];
+ const abort=new AbortController();
+ const run=beginStages('context','Reading your project files.','Foundry is asking the configured AI provider to read these files and fill in what it finds. Your originals won’t change.',[
+  'Sending your documents to the provider','Waiting for the provider’s response'
+ ],()=>abort.abort());
+ if(!run)return;
+ (async()=>{
+  try{
+   const signal=AbortSignal.any([abort.signal,AbortSignal.timeout(45000)]);
+   const documents=context.map(doc=>({name:doc.name,text:String(doc.raw||'').slice(0,100000)}));
+   const response=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({documents}),signal});
+   const data=await response.json();if(!response.ok)throw Error(data.error||'Extraction failed.');
+   if(analysis!==run)return;
+   endStages();applyExtraction(data.found,context);
+  }catch(err){
+   if(analysis!==run)return;
+   endStages(true);
+   runContext('Live document analysis was unavailable, so Foundry used the built-in reader instead. '+err.message+' ');
+  }
+ })();
 }
 function project(){
  const existing=p.entry==='existing', poc=p.entry==='poc';
@@ -732,7 +769,7 @@ function generateWorkspace(){
 $('steps').onclick=e=>{const b=e.target.closest('[data-step]');if(b&&!b.disabled&&!analysis){if(customForm&&step===4){$('custom-error').textContent='Add or cancel this skill before leaving review.';$('custom-name').focus();return;}returnToReview=false;navigate(Number(b.dataset.step));}};
 $('next').onclick=()=>{
  if(analysis)return;
- if(contextStage()){if(state.contextDoneBefore&&!stagedFiles.length)finishContext('');else runContext();return;}
+ if(contextStage()){if(state.contextDoneBefore&&!stagedFiles.length)finishContext('');else if(state.kind!=='demo'&&api)runContextAI();else runContext();return;}
  if(step===2&&!designMayContinue())return;
  if(step===4){if(customForm){$('custom-error').textContent='Add or cancel this skill before generating.';$('custom-name').focus();return;}out=null;navigate(5);return;}
  navigate(returnToReview?4:step+1);

@@ -17,6 +17,7 @@ button:disabled{cursor:not-allowed}
 .brand-mark{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:white}
 .brand-mark svg{width:28px;height:28px}
 .header-kicker,.eyebrow{font:650 11px/1.5 var(--mono);letter-spacing:.12em;color:var(--mute)}
+.header-nav{display:flex;align-items:center;gap:20px}
 .primary,.secondary,.link{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;min-height:43px;padding:9px 15px;border-radius:8px;font-weight:640;line-height:1.2;text-decoration:none}
 .primary{background:var(--blue);color:#fff;border-color:var(--blue)}
 .primary:hover:not(:disabled){background:var(--blue-dark);border-color:var(--blue-dark)}
@@ -32,8 +33,8 @@ button:disabled{cursor:not-allowed}
 .hero-copy .eyebrow,.launcher>.eyebrow{color:var(--blue)}
 .hero h1{font-size:clamp(45px,6.1vw,77px);line-height:.98;letter-spacing:-.072em;margin:19px 0 24px;max-width:700px;text-wrap:balance}
 .hero-copy>p{font-size:clamp(16px,2vw,20px);max-width:490px;color:var(--mute);line-height:1.55}
-.hero-actions{display:flex;gap:15px;align-items:center;margin:25px 0 13px}
-.hero-actions .primary{min-height:50px;padding-inline:20px}
+.hero-actions{display:flex;gap:15px;align-items:center;margin:25px 0 13px;flex-wrap:wrap}
+.hero-actions .primary,.hero-actions .secondary{min-height:50px;padding-inline:20px}
 .hero-sheet{background:var(--paper);border:1px solid #cbd0dd;border-radius:var(--radius);padding:0 23px 20px;box-shadow:0 14px 34px #232d5510}
 .sheet-top,.sheet-row,.sheet-bottom{display:grid;align-items:center}
 .sheet-top{grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:18px 0}
