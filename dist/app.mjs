@@ -320,19 +320,21 @@ function runStackCheck(){
   }
  })();
 }
-function verdictCard(v){
+function verdictCard(v,help=''){
  if(!v)return '';
  return `<section class="review-callout verdict-card ${v.ready?'verdict-ready':'verdict-gap'}">`+
   (v.ready?resultMark('Ready to design'):'<span class="eyebrow">NEEDS A LITTLE MORE</span>')+
   `<h3>${h(v.summary)}</h3>`+
   (v.gaps.length?`<p class="verdict-line"><strong>Missing:</strong> ${h(v.gaps.join(', '))}</p>`:'')+
   (v.conflicts.length?`<p class="verdict-line verdict-conflict"><strong>Check:</strong> ${h(v.conflicts.join(', '))}</p>`:'')+
+  (!v.ready&&help?`<p class="verdict-help">${help}</p>`:'')+
   `</section>`;
 }
+const briefPromptHelp='Need a hand? <button type="button" class="inline-help-link" data-brief-prompt>Get a structured-brief prompt</button> to use with your AI writing tool, then bring back what it gives you — or just answer what you can below.';
 function project(){
  const existing=p.entry==='existing', poc=p.entry==='poc';
  return intro('Project essentials','Review the details Foundry pulled from your files and change anything that isn’t right.')+
- (state.contextVerdict?verdictCard(state.contextVerdict):state.documents.length?`<section class="review-callout">${state.contextFacts?resultMark('Project files reviewed'):'<span class="eyebrow">PROJECT SUMMARY</span>'}<h3>${state.contextFacts?'Your project setup is prefilled.':'Your setup is ready to complete.'}</h3><p>${state.contextFacts?'Review what Foundry filled in and edit anything that isn’t right.':'These files didn’t contain clearly labeled setup details. You can enter the project essentials here.'}</p></section>`:'')+
+ (state.contextVerdict?verdictCard(state.contextVerdict,briefPromptHelp):state.documents.length?`<section class="review-callout">${state.contextFacts?resultMark('Project files reviewed'):'<span class="eyebrow">PROJECT SUMMARY</span>'}<h3>${state.contextFacts?'Your project setup is prefilled.':'Your setup is ready to complete.'}</h3><p>${state.contextFacts?'Review what Foundry filled in and edit anything that isn’t right.':'These files didn’t contain clearly labeled setup details. You can enter the project essentials here.'}</p></section>`:'')+
  `<div class="group-actions"><button class="link" type="button" id="edit-context">Back to project sources</button></div>`+
  sub('Goals and audience','Confirm who you’re designing for and how you’ll know the design works.',
   sourceLine(['name','goal','audience','userGroups','success'])+
@@ -461,6 +463,33 @@ $('copy-engineering').onclick=async()=>{
  if(copied){engineeringDialog.close();$('engineering-copy-status').textContent='Message copied.';return;}
  const status=$('engineering-copy-error');
  status.textContent='The message is selected. Copy it with your keyboard, then close this dialog.';status.hidden=false;
+};
+const briefPromptDialog=$('brief-prompt-dialog');
+let briefPromptTrigger=null;
+function briefPromptText(){
+ const project=p.name?' for “'+p.name+'”':'';
+ return 'Help me write a structured project brief'+project+', for setting up an AI design workspace. Ask me questions one at a time until you have enough, then give me the final brief as one document with exactly these headings:\n\nProject name\nGoal\nAudience\nUser groups\nSuccess measures\nConstraints or requirements\nFeatures, in priority order\nScope (what’s in and out)\nFront-end stack\nDesign system (links or package names, if any)\n\nKeep each section short and concrete. Don’t invent details — ask me if something is unclear.';
+}
+function openBriefPrompt(button){
+ briefPromptTrigger=button;
+ $('brief-prompt-text').value=briefPromptText();
+ $('brief-prompt-copy-error').hidden=true;
+ $('brief-prompt-copy-status').textContent='';
+ briefPromptDialog.showModal();
+ $('copy-brief-prompt').focus({preventScroll:true});
+}
+$('close-brief-prompt').onclick=()=>briefPromptDialog.close();
+briefPromptDialog.addEventListener('close',()=>briefPromptTrigger?.focus({preventScroll:true}));
+$('copy-brief-prompt').onclick=async()=>{
+ const field=$('brief-prompt-text');
+ let copied=false;
+ try{await navigator.clipboard.writeText(field.value);copied=true;}catch{
+  field.focus();field.select();
+  try{copied=document.execCommand('copy');}catch{}
+ }
+ if(copied){briefPromptDialog.close();$('brief-prompt-copy-status').textContent='Prompt copied.';return;}
+ const status=$('brief-prompt-copy-error');
+ status.textContent='The prompt is selected. Copy it with your keyboard, then close this dialog.';status.hidden=false;
 };
 const engineeringImport=$('engineering-import'), engineeringInput=$('engineering-import-text');
 let proposedEngineering=null, engineeringImportTrigger=null, importFileGeneration=0;
@@ -971,6 +1000,7 @@ host.onclick=async e=>{
   $('technology-picker').outerHTML=technologyTags();updateBuildCheck();$('technology-search').focus();updateTechnologyOptions(false);return;
  }
  if(b.dataset.engineeringRequest){openEngineering(b);return;}
+ if(b.hasAttribute('data-brief-prompt')){openBriefPrompt(b);return;}
  if(b.id==='open-engineering-import'){startEngineeringImport(b);return;}
  if(b.id==='add-starter-stack'){returnToReview=false;navigate(1,{validate:false});$('technology-search')?.focus();updateTechnologyOptions(false);return;}
  if(b.id==='record-design-mockup'||b.id==='record-design-fallback'){

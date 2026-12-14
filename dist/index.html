@@ -7,7 +7,7 @@
 <script type="module" src="./app.mjs"></script></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="frame brand-row"><button class="brand" id="home-link" type="button" aria-label="Workspace Foundry home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M8 8h12v3H11v4h7v3h-7v3H8V8Z" fill="currentColor"/></svg></span>Workspace Foundry</button><nav class="header-nav"><span class="header-kicker">DESIGN WORKSPACE</span><a class="link" href="./highlights.html">Product highlights</a></nav></div></header>
+<header class="top"><div class="frame brand-row"><button class="brand" id="home-link" type="button" aria-label="Workspace Foundry home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M8 8h12v3H11v4h7v3h-7v3H8V8Z" fill="currentColor"/></svg></span>Workspace Foundry</button><nav class="header-nav"><span class="header-kicker">DESIGN WORKSPACE</span><a class="header-highlights-link" href="./highlights.html">Product highlights</a></nav></div></header>
 <main class="frame" id="main">
 <section id="landing" class="landing" aria-labelledby="landing-title">
  <div class="hero">
@@ -49,6 +49,16 @@
   <div class="processing-footer"><button class="primary" id="copy-engineering" type="button">Copy and close</button></div>
  </section>
 </dialog>
+<dialog id="brief-prompt-dialog" class="workspace-processing engineering-message" aria-labelledby="brief-prompt-title">
+ <section>
+  <div class="engineering-message-heading"><h2 id="brief-prompt-title">Get a structured brief</h2><button id="close-brief-prompt" type="button" aria-label="Close without copying">×</button></div>
+  <p>Paste this into the AI tool you use for writing. Bring back what it gives you as a file, or answer the questions below yourself.</p>
+  <label class="visually-hidden" for="brief-prompt-text">Prompt to copy</label>
+  <textarea id="brief-prompt-text" readonly rows="6"></textarea>
+  <p id="brief-prompt-copy-error" role="status" hidden></p>
+  <div class="processing-footer"><button class="primary" id="copy-brief-prompt" type="button">Copy and close</button></div>
+ </section>
+</dialog>
 <dialog id="engineering-import" class="workspace-processing engineering-message" aria-labelledby="engineering-import-title">
  <section>
   <div class="engineering-message-heading"><h2 id="engineering-import-title">Import front-end stack</h2><button id="close-engineering-import" type="button" aria-label="Close without applying">×</button></div>
@@ -69,4 +79,5 @@
 </dialog>
 <p id="engineering-import-status" class="visually-hidden" role="status"></p>
 <p id="engineering-copy-status" class="visually-hidden" role="status"></p>
+<p id="brief-prompt-copy-status" class="visually-hidden" role="status"></p>
 </body></html>

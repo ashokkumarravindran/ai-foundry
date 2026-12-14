@@ -18,6 +18,8 @@ button:disabled{cursor:not-allowed}
 .brand-mark svg{width:28px;height:28px}
 .header-kicker,.eyebrow{font:650 11px/1.5 var(--mono);letter-spacing:.12em;color:var(--mute)}
 .header-nav{display:flex;align-items:center;gap:20px}
+.header-highlights-link{display:inline-flex;align-items:center;min-height:37px;padding:7px 16px;border:1px solid #c3cbf5;border-radius:999px;background:var(--soft);color:var(--blue-dark);font-weight:660;font-size:.89rem;text-decoration:none}
+.header-highlights-link:hover{background:var(--blue);border-color:var(--blue);color:#fff}
 .primary,.secondary,.link{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;min-height:43px;padding:9px 15px;border-radius:8px;font-weight:640;line-height:1.2;text-decoration:none}
 .primary{background:var(--blue);color:#fff;border-color:var(--blue)}
 .primary:hover:not(:disabled){background:var(--blue-dark);border-color:var(--blue-dark)}
@@ -224,6 +226,7 @@ footer{display:flex;justify-content:space-between;gap:10px;padding:25px 0;margin
 .review-callout h3{margin:4px 0 0}.review-callout textarea,.reply-area textarea{width:100%;margin-top:8px}.reply-area{border-top:1px solid #dce2f7;margin-top:13px;padding-top:12px}.reply-area>label:first-child{font-weight:650}.reply-area .link{margin:6px 0}
 .verdict-gap{border-color:#f0ddb0;background:#fdf8ee}.verdict-gap .eyebrow{color:#9a6d16}
 .verdict-line{font-size:.92rem}.verdict-line strong{color:#3c3f52}.verdict-conflict strong{color:#9a3f16}
+.verdict-help{font-size:.92rem;margin-top:9px;padding-top:9px;border-top:1px solid #f0ddb0;color:#5a5440}
 .analysis-panel{min-height:365px;max-width:560px;padding:24px 0;margin-inline:auto}.analysis-panel h2{margin:0}.analysis-meter{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.analysis-meter span{height:4px;border-radius:6px;background:#dce3fb}.analysis-meter span:first-child,.analysis-panel[data-stage="1"] .analysis-meter span:nth-child(2),.analysis-panel[data-stage="2"] .analysis-meter span:nth-child(-n+3){background:#5147d6}
 .input-result .findings{margin-bottom:2px}.input-result .design-next{margin:10px 0 0}
 @media(max-width:560px){.sample-kit{align-items:flex-start;flex-direction:column;gap:9px}.review-callout{padding:13px}.analysis-panel{min-height:330px}.hero-actions{flex-wrap:wrap}}

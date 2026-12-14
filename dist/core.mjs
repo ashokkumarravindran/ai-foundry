@@ -139,9 +139,8 @@ export function validateExtraction(o){
   if(typeof v!=='string'||!v.trim())continue;
   found[k]=v.trim().slice(0,extractionLimits[k]);
  }
- const verdict=cleanVerdict(o.verdict,Object.keys(found).length?'Found some project details; check what’s still missing.':'No usable project details were found in these documents.');
+ const verdict=cleanVerdict(o.verdict,Object.keys(found).length?'Found some project details; check what’s still missing.':'These documents didn’t contain details Foundry could confidently extract.');
  verdict.ready=verdict.ready&&!!Object.keys(found).length;
- if(!Object.keys(found).length&&!verdict.gaps.length)verdict.gaps=['Everything — try a different document'];
  return {found,verdict};
 }
 export function stackCheckPrompt(profile){

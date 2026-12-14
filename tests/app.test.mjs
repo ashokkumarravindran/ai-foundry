@@ -106,7 +106,7 @@ test('extract route reads documents through a simulated provider, ignores embedd
   assert.deepEqual(body.verdict,verdict);
  });
 });
-test('extract route turns a missing or incomplete verdict into a safe default, and still reports gaps when nothing was found',async()=>{
+test('extract route turns a missing or incomplete verdict into a safe default when nothing was found, without a dead-end gap label',async()=>{
  await serverRun({key:'synthetic-fixture',fetcher:async ()=>new Response(JSON.stringify({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify({fields:{}})}]}))},async url=>{
   const r=await fetch(url+'/api/extract',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({documents:[{name:'brief.md',text:'This document has no recognizable project facts in it at all.'}]})});
   assert.equal(r.status,200);
@@ -114,7 +114,7 @@ test('extract route turns a missing or incomplete verdict into a safe default, a
   assert.deepEqual(body.found,{});
   assert.equal(body.verdict.ready,false);
   assert.ok(body.verdict.summary.length);
-  assert.ok(body.verdict.gaps.length);
+  assert.deepEqual(body.verdict.gaps,[]);
  });
 });
 test('extract route rejects oversized or empty document payloads before calling the provider',async()=>{
