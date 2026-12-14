@@ -16,6 +16,8 @@ import {sampleProjectFiles,hasSampleBrief,sampleSetupDefaults,referenceEditorVal
 import {designPending,mockupDecision,noSharedLibrary,recordFallback,starterSystemPlan} from './setup-paths.mjs';
 import {designFindings} from './design-check.mjs';
 
+// Set to true and reload to reveal "Start your own workspace" for local review. Ships off on the deployed/shared site, which shows the Demo only.
+const SHOW_OWN_WORKSPACE=false;
 const $=id=>document.getElementById(id), host=$('screen'), error=$('error');
 const h=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const steps=[
@@ -97,7 +99,13 @@ async function preloadProjectFiles(){
 function resetImport(){requestId++;importBusy=false;stagedFiles=[];overwrite=false;importStatus='';noLibraryDraft=null;customForm=false;}
 $('home-link').onclick=()=>surface('landing');
 $('open-demo').onclick=()=>start('demo');
-$('open-own').onclick=()=>start('blank');
+if(SHOW_OWN_WORKSPACE){
+ $('open-own').onclick=()=>start('blank');
+}else{
+ $('open-own').remove();
+ const note=document.querySelector('.hero-copy .subtle');
+ if(note)note.textContent='The sample uses a fictional project and simulated analysis.';
+}
 
 const selected=r=>skillSelection(r.skills,state.overrides);
 const designKey=()=>JSON.stringify([p.designDecision,...designValues()]);
