@@ -110,12 +110,20 @@
    <figure class="feature-visual routing-scene">
     <figcaption>Example · UX review before handoff</figcaption>
     <div class="routing-request"><svg class="hl-icon" aria-hidden="true"><use href="#hl-spark"/></svg><strong>“Review our application flow before handoff. Where might people get stuck?”</strong></div>
-    <ul class="routing-roles">
-     <li><span class="role-badge">Skill</span><div><strong>UX Architect</strong><span>Checks the flow against user goals and agreed scope.</span></div></li>
-     <li><span class="role-badge">Skill</span><div><strong>Design System Guardian</strong><span>Checks whether the form uses verified error patterns.</span></div></li>
-     <li><span class="role-badge">Skill</span><div><strong>QA Reviewer</strong><span>Checks keyboard access and whether errors are easy to recover from.</span></div></li>
-     <li><span class="role-badge agent-badge">Agent</span><div><strong>UX Reviewer <span class="routing-support">where supported</span></strong><span>Takes a separate look and prioritizes what could block people.</span></div></li>
-    </ul>
+    <div class="routing-flow" role="img" aria-label="Your AI partner checks the request against three skills at once, in the same conversation: UX Architect, Design System Guardian and QA Reviewer. Where your AI tool supports it, a separate UX Reviewer agent then takes an independent second pass. Both feed into one prioritized answer back to you.">
+     <p class="routing-flow-label">Checked together, same conversation</p>
+     <ul class="routing-roles">
+      <li><span class="role-badge">Skill</span><div><strong>UX Architect</strong><span>Checks the flow against user goals and agreed scope.</span></div></li>
+      <li><span class="role-badge">Skill</span><div><strong>Design System Guardian</strong><span>Checks whether the form uses verified error patterns.</span></div></li>
+      <li><span class="role-badge">Skill</span><div><strong>QA Reviewer</strong><span>Checks keyboard access and whether errors are easy to recover from.</span></div></li>
+     </ul>
+     <div class="routing-arrow" aria-hidden="true">↓</div>
+     <p class="routing-flow-label routing-flow-label-agent">Separate pass, where supported</p>
+     <ul class="routing-roles routing-roles-agent">
+      <li><span class="role-badge agent-badge">Agent</span><div><strong>UX Reviewer</strong><span>Takes an independent look and prioritizes what could block people.</span></div></li>
+     </ul>
+    </div>
+    <div class="routing-arrow" aria-hidden="true">↓</div>
     <div class="routing-result"><strong>Back to you</strong><span>“Fix first: after a failed submit, keyboard focus misses the error. Then test whether people can find and fix it without help.”</span></div>
    </figure>
   </article>
@@ -123,13 +131,33 @@
 
  <section class="hl-carry highlights-frame" aria-label="Portable workspace">
   <p class="hl-eyebrow">YOUR PORTABLE WORKSPACE</p>
-  <h2>Keep the decisions, not just the chat.</h2>
-  <p>Open a fresh session or hand off to another designer. One workspace ZIP carries what the next AI partner needs, so nobody has to reconstruct the project from chat history.</p>
-  <ul class="carry-ledger">
-   <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-check"/></svg><div><strong>Approved decisions</strong><span>Know what’s agreed and what’s still an idea.</span></div></li>
-   <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-discover"/></svg><div><strong>Design-system evidence</strong><span>See what’s verified for reuse and what isn’t.</span></div></li>
-   <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-review"/></svg><div><strong>Open questions</strong><span>See when an answer matters and what can keep moving.</span></div></li>
-  </ul>
+  <div class="carry-variant" id="carry-think">
+   <h2>Keep the conversation, not just the chat log.</h2>
+   <p>Pick a fresh session, or hand off to someone else. The workspace file carries what your AI partner already knows — the brief, the agreed scope, and what’s still open — so nobody starts from a blank prompt.</p>
+   <ul class="carry-ledger">
+    <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-check"/></svg><div><strong>Approved decisions</strong><span>Know what’s agreed and what’s still an idea.</span></div></li>
+    <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-discover"/></svg><div><strong>Project context</strong><span>Goal, audience and constraints, carried in rather than retyped.</span></div></li>
+    <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-review"/></svg><div><strong>Open questions</strong><span>See what’s still unresolved and why.</span></div></li>
+   </ul>
+  </div>
+  <div class="carry-variant" id="carry-design" hidden>
+   <h2>Keep the stage, not just the thread.</h2>
+   <p>Discover, Decide, Design, Review — every stage writes its outcome to the workspace as it happens. Hand off mid-process, and the next session knows exactly what’s confirmed and what’s still a draft.</p>
+   <ul class="carry-ledger">
+    <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-discover"/></svg><div><strong>Stage history</strong><span>Which stages are done, and what each one confirmed.</span></div></li>
+    <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-check"/></svg><div><strong>Draft vs. approved</strong><span>Ideas and agreed work, kept clearly apart.</span></div></li>
+    <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-review"/></svg><div><strong>Carried-forward context</strong><span>The brief and prior decisions, already loaded in.</span></div></li>
+   </ul>
+  </div>
+  <div class="carry-variant" id="carry-review" hidden>
+   <h2>Keep the findings, not just the verdict.</h2>
+   <p>When a skill or agent checks your work, what it found is written down, not just summarized in chat. The next reviewer, human or AI, sees what was checked, what passed, and what’s still open.</p>
+   <ul class="carry-ledger">
+    <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-check"/></svg><div><strong>Verified reuse</strong><span>What’s been checked against approved components.</span></div></li>
+    <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-review"/></svg><div><strong>Review findings</strong><span>What each skill or agent flagged, and why.</span></div></li>
+    <li><svg class="hl-icon" aria-hidden="true"><use href="#hl-discover"/></svg><div><strong>Resolved vs. open</strong><span>What’s fixed, and what still needs a decision.</span></div></li>
+   </ul>
+  </div>
  </section>
 </main>
 <footer class="highlights-frame hl-footer"><span>Workspace Foundry</span><a class="link" href="./">Back to Workspace Foundry</a></footer>

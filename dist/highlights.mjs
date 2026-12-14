@@ -2,10 +2,12 @@ document.getElementById('print-highlights').addEventListener('click',()=>window.
 const tabList=document.getElementById('highlight-tabs');
 const tabs=[...tabList.querySelectorAll('button')];
 const panels=tabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
+const carryVariants=[document.getElementById('carry-think'),document.getElementById('carry-design'),document.getElementById('carry-review')];
 function select(index,focus=false){
  tabs.forEach((tab,i)=>{
   tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;
   panels[i].hidden=i!==index;
+  carryVariants[i].hidden=i!==index;
  });
  if(focus)tabs[index].focus();
 }
