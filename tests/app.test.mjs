@@ -80,6 +80,8 @@ test('server loads app, portal and Grove bundle, does not fetch arbitrary source
   const extractInvalid=await fetch(url+'/api/extract',{method:'POST',headers:{origin:'https://example.com','content-type':'application/json'},body:'{}'});assert.equal(extractInvalid.status,403);
   const stackMissing=await fetch(url+'/api/stack-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'Help residents.',stack:'React'})});assert.equal(stackMissing.status,503);
   const stackInvalid=await fetch(url+'/api/stack-check',{method:'POST',headers:{origin:'https://example.com','content-type':'application/json'},body:'{}'});assert.equal(stackInvalid.status,403);
+  const designMissing=await fetch(url+'/api/design-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'Help residents.',references:[{type:'figma',value:'https://www.figma.com/design/abc'}]})});assert.equal(designMissing.status,503);
+  const designInvalid=await fetch(url+'/api/design-check',{method:'POST',headers:{origin:'https://example.com','content-type':'application/json'},body:'{}'});assert.equal(designInvalid.status,403);
  });
 });
 test('live route validates AI response through simulated provider transport',async()=>{
@@ -149,6 +151,41 @@ test('stack-check route rejects a missing goal or stack before calling the provi
   const noGoal=await fetch(url+'/api/stack-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'',stack:'React'})});
   assert.equal(noGoal.status,400);
   const credential=await fetch(url+'/api/stack-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'api_key: '+'x'.repeat(20),stack:'React'})});
+  assert.equal(credential.status,400);
+ });
+});
+test('design-check route verifies a public repo/package, then asks a simulated provider for a readiness verdict',async()=>{
+ const verdict={ready:true,summary:'A verified package gives a concrete starting point.',gaps:['Confirm Figma access in your coding tool'],conflicts:[]};
+ await serverRun({key:'synthetic-fixture',fetcher:async(url,opt)=>{
+  if(url==='https://api.github.com/repos/newjersey/njwds')return new Response(JSON.stringify({full_name:'newjersey/njwds',default_branch:'main'}));
+  if(url==='https://registry.npmjs.org/%40newjersey%2Fnjwds/latest')return new Response(JSON.stringify({name:'@newjersey/njwds',version:'5.0.0'}));
+  if(url==='https://api.anthropic.com/v1/messages'){
+   const body=JSON.parse(opt.body);
+   assert.match(body.messages[0].content,/automatically verified/);
+   assert.match(body.messages[0].content,/cannot be verified from this session/);
+   return new Response(JSON.stringify({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify({verdict})}]}));
+  }
+  throw Error('unexpected fetch '+url);
+ }},async url=>{
+  const references=[{type:'repo',value:'https://github.com/newjersey/njwds'},{type:'package',value:'@newjersey/njwds'},{type:'figma',value:'https://www.figma.com/design/abc123/Grove'}];
+  const r=await fetch(url+'/api/design-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'Help residents find benefits.',stack:'React',references})});
+  assert.equal(r.status,200);
+  const body=await r.json();
+  assert.deepEqual(body.verdict,verdict);
+  assert.deepEqual(body.needsSetup,['figma']);
+  assert.match(body.observed.repo.detail,/GitHub confirmed/);
+  assert.match(body.observed.package.detail,/npm confirmed/);
+ });
+});
+test('design-check route rejects a missing goal, empty reference list, or bad input before calling the provider',async()=>{
+ await serverRun({key:'synthetic-fixture',fetcher:()=>{throw Error('must not call the provider');}},async url=>{
+  const noGoal=await fetch(url+'/api/design-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'',references:[{type:'figma',value:'https://www.figma.com/design/abc'}]})});
+  assert.equal(noGoal.status,400);
+  const noRefs=await fetch(url+'/api/design-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'Help residents.',references:[]})});
+  assert.equal(noRefs.status,400);
+  const badType=await fetch(url+'/api/design-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'Help residents.',references:[{type:'nope',value:'x'}]})});
+  assert.equal(badType.status,400);
+  const credential=await fetch(url+'/api/design-check',{method:'POST',headers:{origin:url,'content-type':'application/json'},body:JSON.stringify({goal:'Help residents.',references:[{type:'figma',value:'api_key: '+'x'.repeat(20)}]})});
   assert.equal(credential.status,400);
  });
 });

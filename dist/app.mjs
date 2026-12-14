@@ -104,7 +104,7 @@ const contextStage=()=>state.contextDone===false;
 const designValues=()=>[...sources.map(([key])=>p[key]).filter(Boolean),...splitRows(p.designExtras)];
 const review=()=>{
  const r=analyze(p,evidence,ai);
- r.designCheck=designFindings(p,r);r.inputConflicts=Object.keys(state.conflicts);r.readiness=workspaceState(p,r);
+ r.designCheck=designFindings(p,r,state.designObserved||{});r.inputConflicts=Object.keys(state.conflicts);r.readiness=workspaceState(p,r);
  r.gaps=[...r.gaps,r.designCheck.question];
  return r;
 };
@@ -654,6 +654,7 @@ function designSection(){
   ${pending?'<p>Explore layouts and user flows. Add approved references before using shared components or asking AI to build.</p>':none?
   `${starterPlanPreview()}`:
    `<p class="identity-line"><strong>${h(p.designSystem||'System name unconfirmed')}</strong><span>${r.readiness.fit?'Ready to use for design':r.readiness.catalog?'Design reference only':'Reuse needs a check'}</span></p>
+    ${state.kind!=='demo'&&state.designVerdict?verdictCard(state.designVerdict):''}
     ${designResult(r.designCheck,r.readiness)}`}
   </div>
   ${!pending&&!none&&(!r.readiness.catalog||!r.readiness.fit)?decisionNotice((r.readiness.catalog
@@ -693,9 +694,43 @@ function runDesign(){
   for(const [key,val] of Object.entries(mapped))apply(key,val);
   if(changed||!state.designReviewed)apply('designSystem',designIdentity(mapped));
   apply('designDecision','References reviewed; verify access in the target AI tool.');apply('fallbackPlan','');apply('fallbackReviewer','');
-  designDraft=null;noLibraryDraft=null;state.designReviewed=designKey();save();
+  designDraft=null;noLibraryDraft=null;state.designReviewed=designKey();state.designVerdict=null;state.designObserved=null;state.designNeedsSetup=null;save();
   refreshSection('design-section',designSection(),'design-result-title');
  });
+}
+function runDesignCheck(){
+ const value=editorReferences().trim();
+ if(!value||!checkReferenceRows())return;
+ let mapped;try{mapped=mapDesignLinks(value);}catch(e){error.textContent=e.message;referenceInputs()[0]?.focus();return;}
+ const references=Object.entries(mapped).filter(([k,v])=>k!=='designExtras'&&v).map(([type,value])=>({type,value}))
+  .concat(mapped.designExtras?splitRows(mapped.designExtras).map(value=>({type:'extra',value})):[]);
+ if(!references.length)return;
+ const abort=new AbortController();
+ const run=beginStages('design','Checking your references.','Foundry is checking public sources where it can, and asking the configured AI provider about the rest.',[
+  'Checking public sources','Asking the provider for a readiness check'
+ ],()=>abort.abort());
+ if(!run)return;
+ (async()=>{
+  try{
+   const signal=AbortSignal.any([abort.signal,AbortSignal.timeout(45000)]);
+   const response=await fetch('/api/design-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal:p.goal,stack:p.stack,references}),signal});
+   const data=await response.json();if(!response.ok)throw Error(data.error||'Reference check failed.');
+   if(analysis!==run)return;
+   endStages();
+   const changed=value!==designValues().join('\n');
+   for(const [key,val] of Object.entries(mapped))apply(key,val);
+   if(changed||!state.designReviewed)apply('designSystem',designIdentity(mapped));
+   apply('designDecision',data.verdict.summary);apply('fallbackPlan','');apply('fallbackReviewer','');
+   designDraft=null;noLibraryDraft=null;state.designReviewed=designKey();state.designObserved=data.observed||{};state.designVerdict=data.verdict;state.designNeedsSetup=data.needsSetup||[];save();
+   refreshSection('design-section',designSection(),'design-result-title');
+  }catch(err){
+   if(analysis!==run)return;
+   endStages(true);
+   notice='Live reference check was unavailable. '+err.message;
+   state.designVerdict=null;state.designObserved=null;state.designNeedsSetup=null;
+   runDesign();
+  }
+ })();
 }
 function designResult(check,readiness){
  const reuse=readiness.fit?(p.stack.includes('React 19')?'Start with the tested Grove divider, card, and button.':'Start with Grove components and styles.'):readiness.catalog?'Use Grove as a design reference.':'Use the links as references, not as approval to reuse components.';
@@ -970,7 +1005,7 @@ host.onclick=async e=>{
   designDraft=null;noLibraryDraft=null;activeDesignPath=null;save();
   refreshSection('design-section',designSection(),'edit-design');return;
  }
- if(b.id==='analyze-design'){runDesign();return;}
+ if(b.id==='analyze-design'){state.kind!=='demo'&&api?runDesignCheck():runDesign();return;}
  if(b.id==='add-custom'||b.id==='edit-custom'){customForm=true;refreshCustom('custom-name');return;}
  if(b.id==='cancel-custom'){customForm=false;refreshCustom(p.custom?'edit-custom':'add-custom');return;}
  if(b.id==='remove-custom'){apply('custom','');apply('customName','');customForm=false;refreshCustom('add-custom');return;}
@@ -1010,7 +1045,7 @@ host.onclick=async e=>{
   if(!decision)return;
   apply('fallbackPlan',noSharedLibrary(decision)?plan:'');apply('fallbackReviewer',noSharedLibrary(decision)?reviewer:'');
   if(decision!==mockupDecision){for(const [key] of sources)apply(key,'');apply('designExtras','');apply('designSystem','');}apply('designDecision',decision);
-  designDraft=null;noLibraryDraft=null;state.designReviewed=designKey();out=null;save();
+  designDraft=null;noLibraryDraft=null;state.designReviewed=designKey();state.designVerdict=null;state.designObserved=null;state.designNeedsSetup=null;out=null;save();
   refreshSection('design-section',designSection(),'design-result-title');return;
  }
  if(b.id==='add-design-ref'){const input=addReference();if(input){syncReferenceRows();input.focus();}return;}

@@ -52,9 +52,9 @@
 .process-head-you{color:#d9e0ff}
 .process-head-ai{justify-content:flex-end;color:#ffd1a7}
 .process-head .hl-icon{width:14px;height:14px}
-.process-cell{margin:0;padding:11px 12px;border-radius:10px;font-size:.87rem;font-weight:500;line-height:1.3;background:#2b2f5c;color:#e3e7ff}
+.process-cell{margin:0;padding:11px 10px;border-radius:10px;font-size:.82rem;font-weight:500;line-height:1.3;background:#2b2f5c;color:#e3e7ff;white-space:nowrap}
 .process-ai{text-align:right;background:#3a2f63;color:#ffe9d1}
-.process-stage{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;color:#fff4ea;font-size:.78rem;font-weight:700;white-space:nowrap}
+.process-stage{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;color:#fff4ea;font-size:.78rem;font-weight:700;white-space:nowrap}
 .process-stage .hl-icon{width:21px;height:21px;color:#f3b07b}
 .feature-visual .process-caption{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:.89rem;line-height:1.4;font-weight:600;color:#3c4566;text-wrap:pretty}
 .feature-visual .process-caption .hl-icon{flex:none;width:16px;height:16px;color:var(--feature-blue)}
