@@ -41,6 +41,7 @@ const assistOptions=['Proactive guidance','Constructive critique','Mentorship','
 let state=null,p=null,step=0,max=0,revision=0,ai=null,api=false,resetUndo=null,out=null,view='landing',returnToReview=false;
 let designDraft=null, drag=null, noLibraryDraft=null, technologyIndex=-1, stackDraft=null, customForm=false;
 let analysis=null, stagedFiles=[], overwrite=false;
+let autoAnalyzing=false, autoAnalysisToken=0, autoAnalysisFailed='';
 let activeDesignPath=null;
 let importStatus='',importBusy=false,requestId=0,notice='';
 const setupViewKey=demoStorageKey+':screen';
@@ -56,7 +57,7 @@ function save(){
 function apply(key,value,manual=true){
  if(!revise(state,key,value))return false;
  if(manual){state.imports=state.imports.filter(k=>k!==key);delete state.fieldSources[key];delete state.conflicts[key];}
- revision++;ai=null;out=null;save();return true;
+ revision++;ai=null;autoAnalysisFailed='';autoAnalysisToken++;out=null;save();return true;
 }
 function surface(name,focus=true){
  if(name!=='wizard'&&analysis)return;
@@ -319,6 +320,26 @@ function runStackCheck(){
    render(true);
   }
  })();
+}
+async function runLiveAnalysis(){
+ if(!api)return;
+ const token=++autoAnalysisToken;
+ autoAnalyzing=true;autoAnalysisFailed='';
+ const status=$('analysis-status');if(status)status.textContent='Checking everything gathered so far…';
+ try{
+  const signal=AbortSignal.timeout(45000);
+  const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...p,selectedSkills:selected(review()),verdicts:{context:state.contextVerdict,stack:state.stackVerdict,design:state.designVerdict}}),signal});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'Analysis failed.');
+  if(token!==autoAnalysisToken)return;
+  ai=validateAI(data.analysis);autoAnalyzing=false;out=null;save();render();
+ }catch(err){
+  if(token!==autoAnalysisToken)return;
+  autoAnalyzing=false;autoAnalysisFailed=err.message;render();
+ }
+}
+function maybeAutoAnalyze(){
+ if(state.kind==='demo'||!api||ai||analysis||autoAnalyzing)return;
+ void runLiveAnalysis();
 }
 function verdictCard(v,help=''){
  if(!v)return '';
@@ -787,8 +808,9 @@ function overview(){
  ${block(3,'Ways of working',[pretty(p.runtime),p.role,p.mode].filter(Boolean).join(' · '),info('Responses',p.response+' · '+p.format)+info('Questions',p.questions)+info('Experience',p.experience+' · '+p.technical+' technical comfort')+info('Collaboration',p.collaboration)+info('How AI explains technical details',p.explanation)+info('Assistance',p.assist.join(', ')))}
  </div>
  <details class="review-extra"><summary><span id="skill-count">${chosen.length+(p.custom?1:0)} skills in the ZIP</span><span class="subtle">Customize</span></summary><div class="details-body"><div class="check-grid">${Object.entries(skillDefs).map(([key,[desc]])=>`<label class="checkrow"><input type="checkbox" data-skill="${key}" ${chosen.includes(key)?'checked':''}><span><strong>${h(key.replaceAll('-',' '))}</strong><small>${h(desc)}</small></span></label>`).join('')}</div>${customSkillEditor()}</div></details>
- <details class="review-extra" id="recommendation-details" ${s.ai?'open':''}><summary>Before you start with AI</summary><div class="details-body"><p class="subtle">See where AI could start. Review the suggestions before asking it to build.</p>${list(s.recommendations)}
- ${api?`<p class="inline-hint">Optional: sends the reviewed setup to the configured provider only when you choose Generate live analysis.</p><button type="button" class="secondary" id="live">Generate live analysis</button><p class="status" role="status" id="analysis-status"></p>`:''}
+ <details class="review-extra" id="recommendation-details" ${s.ai||state.kind!=='demo'&&(autoAnalyzing||autoAnalysisFailed)?'open':''}><summary>Before you start with AI</summary><div class="details-body"><p class="subtle">See where AI could start. Review the suggestions before asking it to build.</p>${list(s.recommendations)}
+ ${api&&state.kind==='demo'?`<p class="inline-hint">Optional: sends the reviewed setup to the configured provider only when you choose Generate live analysis.</p><button type="button" class="secondary" id="live">Generate live analysis</button><p class="status" role="status" id="analysis-status"></p>`:''}
+ ${api&&state.kind!=='demo'?`<p class="inline-hint">${ai?'Sends the reviewed setup to the configured provider for a fresh pass.':'Foundry checks this with the configured provider automatically.'}</p><button type="button" class="secondary" id="live" ${autoAnalyzing?'disabled':''}>${autoAnalyzing?'Checking…':ai?'Refresh analysis':'Generate live analysis'}</button><p class="status" role="status" id="analysis-status">${h(autoAnalysisFailed?'Live analysis unavailable. Rule-based recommendations still work. '+autoAnalysisFailed:autoAnalyzing?'Checking everything gathered so far…':'')}</p>`:''}
  ${s.ai?`${resultMark('Analysis complete')}<h4>Live recommendations</h4><p>${h(s.ai.summary)}</p>${list([s.ai.decision,s.ai.firstAction,...s.ai.recommendations,...s.ai.unknowns])}`:''}</div></details>`;
 }
 function sync(){
@@ -814,8 +836,9 @@ function sync(){
 function render(focus=false){
  sync();error.textContent='';$('reset-status').textContent=notice;notice='';
  if(contextStage())host.innerHTML=intake();
- else if(step===5){try{const r=review();out??=workspace(p,r,selected(r),undefined,state.workspaceId);host.innerHTML=renderExport(out,p,r.adapter);}catch(e){host.innerHTML=intro('Export paused','Review your inputs before returning to export.');error.textContent=e.message;}}
+ else if(step===5){try{const r=review();out??=workspace(p,r,selected(r),undefined,state.workspaceId,{includeConnectGuide:state.kind!=='demo'});host.innerHTML=renderExport(out,p,r.adapter);}catch(e){host.innerHTML=intro('Export paused','Review your inputs before returning to export.');error.textContent=e.message;}}
  else host.innerHTML=[project,environment,design,working,overview][step]();
+ if(step===4&&!contextStage())maybeAutoAnalyze();
  if(focus)$('step-title')?.focus();
 }
 function clearValidation(key){
@@ -860,7 +883,7 @@ function generateWorkspace(){
   'Bundle your instructions, skills, and open questions',
   'Add the guide for your first AI session'
  ],()=>{
-  try{const report=review();out=workspace(p,report,selected(report),undefined,state.workspaceId);navigate(5,{generated:true});}
+  try{const report=review();out=workspace(p,report,selected(report),undefined,state.workspaceId,{includeConnectGuide:state.kind!=='demo'});navigate(5,{generated:true});}
   catch(e){render(true);error.textContent=e?.message||'Couldn’t generate your workspace. Review the setup and try again.';}
  });
 }
@@ -1081,7 +1104,7 @@ host.onclick=async e=>{
  if(b.id==='copy'&&out){const s=$('export-status');try{await navigator.clipboard.writeText(out.bootstrap);s.textContent='Starter prompt copied. Paste it into your AI session.';}catch{
   $('bundle-details').open=true;previewFile('BOOTSTRAP.md');const d=$('file-preview'),r=document.createRange();r.selectNodeContents(d);getSelection()?.removeAllRanges();getSelection()?.addRange(r);d.focus();s.textContent='Starter prompt selected. Copy it from the file preview.';
  }}
- if(b.id==='live'&&api){
+ if(b.id==='live'&&api&&state.kind==='demo'){
   const abort=new AbortController();
   const run=beginStages('live','Analyzing your workspace','Foundry is asking the configured AI provider to review your current setup.',[
    'Waiting for the provider’s response'
@@ -1100,6 +1123,7 @@ host.onclick=async e=>{
    endStages(true);if($('analysis-status'))$('analysis-status').textContent='Live analysis unavailable. Rule-based recommendations still work. '+err.message;
   }
  }
+ if(b.id==='live'&&api&&state.kind!=='demo')void runLiveAnalysis();
  if(b.id==='export-review')navigate(4,{validate:false});
 };
 function renumber(editor){

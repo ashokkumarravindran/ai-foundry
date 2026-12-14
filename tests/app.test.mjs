@@ -42,6 +42,26 @@ test('ZIP validates, extracts and runs native workspace readiness',async()=>{
   assert.doesNotThrow(()=>JSON.parse(out.files['workspace.manifest.json']));
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+test('connect-your-tools guide is opt-in, only lists references actually supplied, and never ships with the frozen demo path',()=>{
+ const r=analyze(sample,evidence);
+ const withGuide=workspace(sample,r,r.skills,date,null,{includeConnectGuide:true});
+ const guide=withGuide.files['ux/governance/connect-your-tools.md'];
+ assert.ok(guide);
+ assert.match(guide,/## Storybook/);assert.match(guide,/## Guidelines/);assert.match(guide,/## Code repository/);
+ assert.doesNotMatch(guide,/## Figma/);
+ const withoutOpt=workspace(sample,r,r.skills,date);
+ assert.equal(withoutOpt.files['ux/governance/connect-your-tools.md'],undefined);
+ const blankDesign=workspace(project({figma:'',storybook:'',repo:'',package:'',guidelines:'',designExtras:'',projectRepo:''}),analyze(project({figma:'',storybook:'',repo:'',package:'',guidelines:'',designExtras:'',projectRepo:''}),evidence),r.skills,date,null,{includeConnectGuide:true});
+ assert.equal(blankDesign.files['ux/governance/connect-your-tools.md'],undefined);
+});
+test('live-analysis prompt folds in prior setup checks without changing the analyzed project fields',()=>{
+ const withoutChecks=aiPrompt(sample);
+ assert.doesNotMatch(withoutChecks,/already ran during setup/);
+ const withChecks=aiPrompt({...sample,verdicts:{context:{ready:true,summary:'Brief looks complete.',gaps:[],conflicts:[]},stack:{ready:false,summary:'Missing a backend answer.',gaps:['Backend'],conflicts:[]}}});
+ assert.match(withChecks,/already ran during setup/);
+ assert.match(withChecks,/Project brief check \(ready\): Brief looks complete\./);
+ assert.match(withChecks,/Stack check \(needs attention\): Missing a backend answer\. Gaps: Backend\./);
+});
 test('workspace validation rejects credentials, unsupported URLs and unsafe archives',()=>{
  const p=project({repo:'file:///etc/passwd'});
  assert.match(validateStep(2,p),/public HTTP/);
