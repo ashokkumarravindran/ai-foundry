@@ -108,23 +108,23 @@
     <p>Ask in plain language. Your AI partner picks the relevant skills and can bring in a separate reviewer when your AI tool supports it. You get one prioritized response, not three conversations.</p>
    </div>
    <figure class="feature-visual routing-scene">
-    <figcaption>Example · UX review before handoff</figcaption>
-    <div class="routing-request"><svg class="hl-icon" aria-hidden="true"><use href="#hl-spark"/></svg><strong>“Review our application flow before handoff. Where might people get stuck?”</strong></div>
+    <figcaption>Example · Benefits eligibility flow, before handoff</figcaption>
+    <div class="routing-request"><svg class="hl-icon" aria-hidden="true"><use href="#hl-spark"/></svg><strong>“Review our benefits eligibility flow before we hand it to engineering. Is it ready?”</strong></div>
     <div class="routing-flow" role="img" aria-label="Your AI partner checks the request against three skills at once, in the same conversation: UX Architect, Design System Guardian and QA Reviewer. Where your AI tool supports it, a separate UX Reviewer agent then takes an independent second pass. Both feed into one prioritized answer back to you.">
      <p class="routing-flow-label">Checked together, same conversation</p>
      <ul class="routing-roles">
-      <li><span class="role-badge">Skill</span><div><strong>UX Architect</strong><span>Checks the flow against user goals and agreed scope.</span></div></li>
-      <li><span class="role-badge">Skill</span><div><strong>Design System Guardian</strong><span>Checks whether the form uses verified error patterns.</span></div></li>
-      <li><span class="role-badge">Skill</span><div><strong>QA Reviewer</strong><span>Checks keyboard access and whether errors are easy to recover from.</span></div></li>
+      <li><span class="role-badge">Skill</span><div><strong>UX Architect</strong><span>Checks the flow matches the agreed steps and scope.</span></div></li>
+      <li><span class="role-badge">Skill</span><div><strong>Design System Guardian</strong><span>Checks that fields and errors use approved components, not one-off styles.</span></div></li>
+      <li><span class="role-badge">Skill</span><div><strong>QA Reviewer</strong><span>Checks every screen has an error, loading, and empty state — not just the happy path.</span></div></li>
      </ul>
      <div class="routing-arrow" aria-hidden="true">↓</div>
      <p class="routing-flow-label routing-flow-label-agent">Separate pass, where supported</p>
      <ul class="routing-roles routing-roles-agent">
-      <li><span class="role-badge agent-badge">Agent</span><div><strong>UX Reviewer</strong><span>Takes an independent look and prioritizes what could block people.</span></div></li>
+      <li><span class="role-badge agent-badge">Agent</span><div><strong>UX Reviewer</strong><span>Takes an independent look across the full flow and flags what would actually block handoff.</span></div></li>
      </ul>
     </div>
     <div class="routing-arrow" aria-hidden="true">↓</div>
-    <div class="routing-result"><strong>Back to you</strong><span>“Fix first: after a failed submit, keyboard focus misses the error. Then test whether people can find and fix it without help.”</span></div>
+    <div class="routing-result"><strong>Back to you</strong><span>“One gap before handoff: the income-verification step has no error state if the document upload fails. Everything else matches scope and uses approved components.”</span></div>
    </figure>
   </article>
  </section>
