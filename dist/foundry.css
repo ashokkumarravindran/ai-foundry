@@ -470,6 +470,7 @@ html:has(#engineering-message[open]){overflow:hidden}
 .reference-editor-intro{padding:14px 16px 13px;background:#f5f7fc;border-bottom:1px solid #e2e8f3}
 .reference-editor-intro h3{margin:0 0 4px;font-size:1.04rem;letter-spacing:-.012em}
 .reference-editor-intro .section-help{margin:0;max-width:none}
+.reference-editor-intro .section-help+.section-help{margin-top:8px}
 .reference-editor .reference-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:start;gap:10px;margin:0;padding:12px 16px;border-bottom:1px solid #e8edf5}
 .reference-editor .reference-row:focus-within{background:#fafbff}
 .reference-icon{margin-top:3px;display:grid;place-items:center;width:34px;height:34px;border:1px solid #dce5fa;border-radius:9px;background:#eef3ff;color:#314ba1}
@@ -573,6 +574,7 @@ html:has(#engineering-import[open]){overflow:hidden}
 .reference-editor-body{padding:14px 16px}
 .reference-editor-body .technology-search{margin-top:10px}
 .reference-editor-body+.reference-editor-actions{border-top:1px solid #e8edf5}
+.reference-editor-actions.actions-end{justify-content:flex-end}
 @media(max-width:500px){
  .stack-summary-top{padding:12px}
  .stack-tool-guide{padding-inline:12px}
