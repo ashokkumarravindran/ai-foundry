@@ -76,65 +76,28 @@
     <p>Shape the direction together, then let your AI partner draft and check the work. You decide what stays, what changes, and what’s ready to share.</p>
    </div>
    <figure class="feature-visual process-scene">
-    <div class="process-art">
-     <svg viewBox="0 0 580 300" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-       <linearGradient id="art-back" x2="1" y2="1"><stop stop-color="#13183e"/><stop offset=".68" stop-color="#29245d"/><stop offset="1" stop-color="#16224e"/></linearGradient>
-       <radialGradient id="art-glow"><stop stop-color="#a789ff" stop-opacity=".46"/><stop offset="1" stop-color="#a789ff" stop-opacity="0"/></radialGradient>
-       <linearGradient id="art-node" x2="0" y2="1"><stop stop-color="#372f6e"/><stop offset="1" stop-color="#241f4d"/></linearGradient>
-       <marker id="art-arrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#d7c6ff"/></marker>
-      </defs>
-      <path fill="url(#art-back)" d="M0 0h580v300H0z"/>
-      <ellipse cx="290" cy="112" rx="270" ry="135" fill="url(#art-glow)"/>
-      <g fill="#fce2cc" opacity=".8"><circle cx="40" cy="206" r="2"/><circle cx="545" cy="40" r="2.3"/><path d="M60 38l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
-      <path d="M498 136C498 194 82 194 82 136" fill="none" stroke="#9f8ad6" stroke-width="1.6" stroke-dasharray="1 7" stroke-linecap="round" marker-end="url(#art-arrow)"/>
-      <text x="290" y="210" text-anchor="middle" fill="#b7a9e6" font-size="12" font-weight="600" letter-spacing=".02em">Then it loops: review feeds the next round</text>
-      <path d="M130 100H194" stroke="#d7c6ff" stroke-width="2.2" marker-end="url(#art-arrow)"/>
-      <path d="M270 100H334" stroke="#d7c6ff" stroke-width="2.2" marker-end="url(#art-arrow)"/>
-      <path d="M410 100H474" stroke="#d7c6ff" stroke-width="2.2" marker-end="url(#art-arrow)"/>
-      <g font-family="inherit">
-       <g transform="translate(92 100)">
-        <circle r="38" fill="url(#art-node)" stroke="#8f7cce" stroke-width="1.5"/>
-        <g transform="scale(1.45) translate(-12 -12)"><use href="#hl-discover" width="24" height="24" fill="none" stroke="#ffd9a7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
-        <circle cx="27" cy="-27" r="11" fill="#f3b07b"/><text x="27" y="-23" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2a1f12">1</text>
-        <text y="58" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff4ea">Discover</text>
-        <text y="76" text-anchor="middle" font-size="11.5" fill="#bfb6e8">Surfaces gaps</text>
-       </g>
-       <g transform="translate(232 100)">
-        <circle r="38" fill="url(#art-node)" stroke="#8f7cce" stroke-width="1.5"/>
-        <g transform="scale(1.45) translate(-12 -12)"><use href="#hl-decide" width="24" height="24" fill="none" stroke="#ffd9a7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
-        <circle cx="27" cy="-27" r="11" fill="#f3b07b"/><text x="27" y="-23" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2a1f12">2</text>
-        <text y="58" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff4ea">Decide</text>
-        <text y="76" text-anchor="middle" font-size="11.5" fill="#bfb6e8">Confirms direction</text>
-       </g>
-       <g transform="translate(372 100)">
-        <circle r="38" fill="url(#art-node)" stroke="#8f7cce" stroke-width="1.5"/>
-        <g transform="scale(1.45) translate(-12 -12)"><use href="#hl-design" width="24" height="24" fill="none" stroke="#ffd9a7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
-        <circle cx="27" cy="-27" r="11" fill="#f3b07b"/><text x="27" y="-23" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2a1f12">3</text>
-        <text y="58" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff4ea">Design</text>
-        <text y="76" text-anchor="middle" font-size="11.5" fill="#bfb6e8">Drafts the work</text>
-       </g>
-       <g transform="translate(512 100)">
-        <circle r="38" fill="url(#art-node)" stroke="#8f7cce" stroke-width="1.5"/>
-        <g transform="scale(1.45) translate(-12 -12)"><use href="#hl-review" width="24" height="24" fill="none" stroke="#ffd9a7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
-        <circle cx="27" cy="-27" r="11" fill="#f3b07b"/><text x="27" y="-23" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2a1f12">4</text>
-        <text y="58" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff4ea">Review</text>
-        <text y="76" text-anchor="middle" font-size="11.5" fill="#bfb6e8">Checks the work</text>
-       </g>
-      </g>
-     </svg>
-     <p class="process-approval"><svg class="hl-icon" aria-hidden="true"><use href="#hl-check"/></svg>You decide what moves forward.</p>
+    <div class="process-grid" role="img" aria-label="At each stage, you and your AI partner each do a part. Discover: you bring what's known, AI surfaces gaps and options. Decide: you confirm the direction, AI records the agreement. Design: you guide trade-offs, AI drafts using your standards. Review: AI checks the work, you decide what to change.">
+     <div class="process-head process-head-you"><svg class="hl-icon" aria-hidden="true"><use href="#hl-person"/></svg>You</div>
+     <div class="process-head process-head-stage"></div>
+     <div class="process-head process-head-ai"><svg class="hl-icon" aria-hidden="true"><use href="#hl-spark"/></svg>AI</div>
+
+     <p class="process-cell process-you">Bring what’s known</p>
+     <div class="process-stage"><svg class="hl-icon" aria-hidden="true"><use href="#hl-discover"/></svg><span>Discover</span></div>
+     <p class="process-cell process-ai">Surfaces gaps and options</p>
+
+     <p class="process-cell process-you">Confirm the direction</p>
+     <div class="process-stage"><svg class="hl-icon" aria-hidden="true"><use href="#hl-decide"/></svg><span>Decide</span></div>
+     <p class="process-cell process-ai">Records the agreement</p>
+
+     <p class="process-cell process-you">Guide the trade-offs</p>
+     <div class="process-stage"><svg class="hl-icon" aria-hidden="true"><use href="#hl-design"/></svg><span>Design</span></div>
+     <p class="process-cell process-ai">Drafts using your standards</p>
+
+     <p class="process-cell process-you">Decide what to change</p>
+     <div class="process-stage"><svg class="hl-icon" aria-hidden="true"><use href="#hl-review"/></svg><span>Review</span></div>
+     <p class="process-cell process-ai">Checks the work</p>
     </div>
-    <figcaption class="process-caption">Your AI partner surfaces options and drafts. You confirm the direction and decide what’s ready after review.</figcaption>
-    <details class="process-details">
-     <summary>See who does what at each step</summary>
-     <ol>
-      <li><strong>Discover:</strong> You bring what’s known. AI surfaces gaps and options.</li>
-      <li><strong>Decide:</strong> You confirm the direction. AI records the agreement.</li>
-      <li><strong>Design:</strong> You guide trade-offs. AI drafts using your standards.</li>
-      <li><strong>Review:</strong> AI checks the work. You decide what to change.</li>
-     </ol>
-    </details>
+    <figcaption class="process-caption"><svg class="hl-icon" aria-hidden="true"><use href="#hl-check"/></svg>Then it loops — review feeds the next round, and you decide what moves forward.</figcaption>
    </figure>
   </article>
 

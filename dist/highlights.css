@@ -46,16 +46,18 @@
 
 .feature-design{background:#eff4ff}
 .feature-review{background:#f5f1fb}
-/* The graphic itself names the four steps; the details element adds the role-by-role breakdown. */
-.process-art{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;background:#1e2249;box-shadow:0 16px 36px #25235132}
-.process-art>svg{display:block;width:100%;height:auto}
-.process-approval{position:absolute;display:flex;align-items:center;gap:5px;left:50%;bottom:7%;transform:translateX(-50%);width:max-content;max-width:95%;padding:6px 12px;border:1px solid #f8ddbb71;border-radius:100vw;background:#1d1a3de8;color:#fff1de;font-size:.81rem;font-weight:700;line-height:1.3}
-.process-approval .hl-icon{width:15px;height:15px;color:#ffd1a7}
-.feature-visual .process-caption{margin:12px 0 0;font-size:.94rem;line-height:1.4;font-weight:500;color:#3c4566;text-wrap:pretty}
-.process-details{margin-top:7px;color:#384580;font-size:.86rem}
-.process-details summary{width:fit-content;cursor:pointer;font-weight:680;padding:4px 0}
-.process-details ol{margin:4px 0 0;padding-inline-start:1.35em;color:#434860;line-height:1.42}
-.process-details li+li{margin-top:5px}
+/* Two columns (You / AI) with the shared stage between them, so the split of work reads at a glance. */
+.process-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;row-gap:3px;column-gap:9px;border-radius:18px;background:#1e2249;padding:16px 14px;box-shadow:0 16px 36px #25235132}
+.process-head{display:flex;align-items:center;gap:6px;padding-bottom:9px;font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.process-head-you{color:#d9e0ff}
+.process-head-ai{justify-content:flex-end;color:#ffd1a7}
+.process-head .hl-icon{width:14px;height:14px}
+.process-cell{margin:0;padding:11px 12px;border-radius:10px;font-size:.87rem;font-weight:500;line-height:1.3;background:#2b2f5c;color:#e3e7ff}
+.process-ai{text-align:right;background:#3a2f63;color:#ffe9d1}
+.process-stage{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;color:#fff4ea;font-size:.78rem;font-weight:700;white-space:nowrap}
+.process-stage .hl-icon{width:21px;height:21px;color:#f3b07b}
+.feature-visual .process-caption{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:.89rem;line-height:1.4;font-weight:600;color:#3c4566;text-wrap:pretty}
+.feature-visual .process-caption .hl-icon{flex:none;width:16px;height:16px;color:var(--feature-blue)}
 .routing-roles{padding:0;margin:0;list-style:none}
 .routing-roles strong{display:block;color:#23243a;font-size:.95rem;line-height:1.25}
 .routing-roles li>div>span{display:block;color:#4e5267;font-size:.88rem;line-height:1.35;margin-top:2px}
@@ -106,7 +108,10 @@
  .desktop-sidebar{display:none}
  .desktop-main{padding:10px}
  .routing-roles{margin-left:9px;padding-left:8px}
- .process-approval{bottom:5%;font-size:.72rem;padding:5px 8px}
+ .process-grid{column-gap:5px;padding:13px 9px}
+ .process-cell{padding:9px 8px;font-size:.79rem}
+ .process-stage{padding:9px 3px;font-size:.71rem}
+ .process-stage .hl-icon{width:18px;height:18px}
  .feature-visual .process-caption{font-size:.88rem}
  .hl-footer{align-items:flex-start;flex-direction:column;gap:0}
 }
