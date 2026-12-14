@@ -80,7 +80,7 @@ async function serverRun(options,fn){
 }
 test('server loads app, portal and Grove bundle, does not fetch arbitrary source URLs',async()=>{
  await serverRun({key:''},async url=>{
-  for(const [p,s] of [['/','Reset setup'],['/demo-state.mjs','freshDemo'],['/portal.html','Fictional demonstration'],['/grove/css/styles.css','usa-button'],['/grove/web-components/grove.min.js','grove-divider']]){const r=await fetch(url+p);assert.equal(r.status,200);assert.ok((await r.text()).includes(s));}
+  for(const [p,s] of [['/','Launch scripted demo'],['/demo-state.mjs','freshDemo'],['/portal.html','Fictional demonstration'],['/grove/css/styles.css','usa-button'],['/grove/web-components/grove.min.js','grove-divider']]){const r=await fetch(url+p);assert.equal(r.status,200);assert.ok((await r.text()).includes(s));}
   const home=await (await fetch(url+'/')).text();
   assert.match(home,/href="\.\/highlights\.html">Product highlights/);
   assert.match(home,/id="open-own"[^>]*>Start your own workspace/);

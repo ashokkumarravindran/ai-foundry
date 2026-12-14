@@ -40,7 +40,7 @@ const sources=[
  ['guidelines','Guidelines','Standards or guidelines link','Link the official design or accessibility guidance your team follows.'],
 ];
 const assistOptions=['Proactive guidance','Constructive critique','Mentorship','Product thinking','Technical assistance','Continuous UX review'];
-let state=null,p=null,step=0,max=0,revision=0,ai=null,api=false,resetUndo=null,out=null,view='landing',returnToReview=false;
+let state=null,p=null,step=0,max=0,revision=0,ai=null,api=false,out=null,view='landing',returnToReview=false;
 let designDraft=null, drag=null, noLibraryDraft=null, technologyIndex=-1, stackDraft=null, customForm=false;
 let analysis=null, stagedFiles=[], overwrite=false;
 let autoAnalyzing=false, autoAnalysisToken=0, autoAnalysisFailed='';
@@ -70,7 +70,7 @@ function surface(name,focus=true){
  if(focus)window.scrollTo(0,0);
 }
 function start(kind){
- resetUndo=null;resetImport();designDraft=null;analysis=null;returnToReview=false;notice='';out=null;
+ resetImport();designDraft=null;analysis=null;returnToReview=false;notice='';out=null;
  using(startingDraft(kind));revision++;ai=null;save();surface('wizard');if(kind==='demo')void preloadProjectFiles();
 }
 function startingDraft(kind){
@@ -98,7 +98,9 @@ async function preloadProjectFiles(){
 }
 function resetImport(){requestId++;importBusy=false;stagedFiles=[];overwrite=false;importStatus='';noLibraryDraft=null;customForm=false;}
 $('home-link').onclick=()=>surface('landing');
-$('open-demo').onclick=()=>start('demo');
+const demoIntroDialog=$('demo-intro');
+$('open-demo').onclick=()=>{start('demo');demoIntroDialog.showModal();};
+$('demo-intro-go').onclick=()=>demoIntroDialog.close();
 if(SHOW_OWN_WORKSPACE){
  $('open-own').onclick=()=>start('blank');
 }else{
@@ -194,7 +196,12 @@ function refreshSection(id,html,focus){
  const open=new Set([...section.querySelectorAll('details[open]')].map(d=>d.querySelector('summary')?.textContent));
  section.outerHTML=html;
  [...$(id).querySelectorAll('details')].forEach(d=>{if(open.has(d.querySelector('summary')?.textContent))d.open=true;});
- sync();$(focus)?.focus();
+ sync();lockDemoFields();$(focus)?.focus();
+}
+const demoLocked=()=>state?.kind==='demo';
+function lockDemoFields(){
+ if(!demoLocked())return;
+ for(const el of host.querySelectorAll('input[type="text"],input[type="url"],textarea'))el.readOnly=true;
 }
 function beginStages(kind,title,desc,phases,cancelWork){
  if(analysis||progressDialog.open)return null;
@@ -824,8 +831,6 @@ function overview(){
 function sync(){
  $('workspace-mode').textContent='PROJECT';
  $('workspace-label').textContent=contextStage()?'Workspace setup':p.name||'Workspace setup';
- $('sample').hidden=state.kind!=='demo';
- $('undo-reset').hidden=!resetUndo;
  $('wizard').classList.toggle('context-stage',contextStage()||analysis?.kind==='context');
  $('steps').innerHTML=steps.map(([s,d],i)=>`<button class="step" type="button" data-step="${i}" ${i===step?'aria-current="step"':''} ${i>max||analysis?'disabled':''}><span class="step-number">${i<step?'✓':String(i+1).padStart(2,'0')}</span><span><strong>${h(s)}</strong><small>${h(d)}</small></span></button>`).join('');
  $('progress').textContent=contextStage()?'GET STARTED':'STEP '+(step+1)+' OF '+steps.length;
@@ -847,6 +852,7 @@ function render(focus=false){
  else if(step===5){try{const r=review();out??=workspace(p,r,selected(r),undefined,state.workspaceId,{includeConnectGuide:state.kind!=='demo'});host.innerHTML=renderExport(out,p,r.adapter);}catch(e){host.innerHTML=intro('Export paused','Review your inputs before returning to export.');error.textContent=e.message;}}
  else host.innerHTML=[project,environment,design,working,overview][step]();
  if(step===4&&!contextStage())maybeAutoAnalyze();
+ lockDemoFields();
  if(focus)$('step-title')?.focus();
 }
 function clearValidation(key){
@@ -911,8 +917,6 @@ $('back').onclick=()=>{
  if(step===0){state.contextDoneBefore=true;state.contextDone=false;save();render(true);window.scrollTo(0,0);return;}
  navigate(step-1);
 };
-$('sample').onclick=()=>{if(analysis||state.kind!=='demo')return;resetUndo=JSON.stringify(state);resetImport();analysis=null;designDraft=null;using(startingDraft('demo'));revision++;ai=null;returnToReview=false;notice='The original project setup has been restored.';out=null;save();render(true);window.scrollTo(0,0);void preloadProjectFiles();};
-$('undo-reset').onclick=()=>{if(analysis||!resetUndo)return;resetImport();out=null;using(restored(resetUndo));resetUndo=null;revision++;ai=null;notice='Your earlier edits have been restored.';save();render(true);window.scrollTo(0,0);if(contextStage()&&!state.contextDoneBefore)void preloadProjectFiles();};
 
 const choicesFor={type:['Responsive web app','Enterprise platform','Redesign'],devices:['Mobile + desktop','Mobile first','Desktop first'],runtime:runtimeChoices,};
 function importCandidates(content){
@@ -1213,6 +1217,32 @@ host.addEventListener('dragstart',e=>{if(!e.target.matches('.drag-handle'))retur
 host.addEventListener('dragover',e=>{const row=e.target.closest('.feature-row');if(row&&drag&&drag!==row){e.preventDefault();e.dataTransfer.dropEffect='move';}});
 host.addEventListener('drop',e=>{const row=e.target.closest('.feature-row');if(!row||!drag||drag===row)return;e.preventDefault();const rect=row.getBoundingClientRect();moveRow(drag,row,e.clientY>rect.top+rect.height/2);drag.classList.remove('dragging');drag=null;});
 host.addEventListener('dragend',()=>{drag?.classList.remove('dragging');drag=null;});
+
+// Demo mode is a guided, read-only walkthrough: every control stays visually normal, but only
+// navigation and the review/analysis actions below actually do anything.
+const demoAllowedIds=new Set(['next','back','analyze-design','check-stack','live','download','copy','export-review','cancel-analysis','close-engineering','copy-engineering','close-brief-prompt','copy-brief-prompt']);
+function demoAllowedTarget(el){
+ if(el.closest('[data-step],[data-edit],[data-file],[data-engineering-request],[data-brief-prompt]'))return true;
+ const btn=el.closest('button');
+ return !!btn&&demoAllowedIds.has(btn.id);
+}
+function guardDemoEdit(e){
+ if(!demoLocked())return;
+ const el=e.target.closest('button,a,label,select,input[type="radio"],input[type="checkbox"],input[type="file"],[data-tech-option],.drag-handle');
+ if(!el||demoAllowedTarget(el))return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+}
+host.addEventListener('click',guardDemoEdit,true);
+host.addEventListener('keydown',e=>{
+ if(!demoLocked())return;
+ if(e.target.tagName==='SELECT'){e.preventDefault();return;}
+ if(e.key==='Enter'&&e.target.dataset?.listInput){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}
+},true);
+host.addEventListener('paste',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
+host.addEventListener('dragstart',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
+host.addEventListener('drop',e=>{if(demoLocked()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
+host.addEventListener('change',e=>{if(demoLocked()&&e.target.id==='brief-file'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
+
 surface('landing',false);
 
 fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(2800)}).then(r=>r.ok?r.json():null).then(r=>{api=r?.live===true;if(api&&step===4&&view==='wizard'&&!analysis)render();}).catch(()=>{});

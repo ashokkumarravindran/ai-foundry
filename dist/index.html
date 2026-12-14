@@ -11,7 +11,7 @@
 <main class="frame" id="main">
 <section id="landing" class="landing" aria-labelledby="landing-title">
  <div class="hero">
-  <div class="hero-copy"><span class="eyebrow">GUIDED SETUP</span><h1 id="landing-title" tabindex="-1">Set up your AI workspace for design.</h1><p>Give your AI tool the project brief, the components it should reuse, and the rules you want it to follow. Set it up once, then take it with you.</p><div class="hero-actions"><button id="open-demo" type="button" class="primary">Demo</button><button id="open-own" type="button" class="secondary">Start your own workspace</button></div><small class="subtle">The sample uses a fictional project and simulated analysis. Starting your own workspace reads the files you upload, with a live AI reading them when one is configured.</small></div>
+  <div class="hero-copy"><span class="eyebrow">GUIDED SETUP</span><h1 id="landing-title" tabindex="-1">Set up your AI workspace for design.</h1><p>Give your AI tool the project brief, the components it should reuse, and the rules you want it to follow. Set it up once, then take it with you.</p><div class="hero-actions"><button id="open-demo" type="button" class="primary">Launch scripted demo</button><button id="open-own" type="button" class="secondary">Start your own workspace</button></div><small class="subtle">The sample uses a fictional project and simulated analysis. Starting your own workspace reads the files you upload, with a live AI reading them when one is configured.</small></div>
   <div class="hero-sheet" aria-label="The workspace package connects project context, design system and ways of working">
    <div class="sheet-top"><span class="eyebrow">WHAT’S IN YOUR WORKSPACE</span><span class="sheet-index">01 / 03</span></div>
    <div class="sheet-row"><span class="sheet-no">01</span><div><strong>Project context</strong><small>The goal, audience, and scope</small></div><span aria-hidden="true">↘</span></div>
@@ -23,7 +23,7 @@
  <div class="landing-strip"><div><b>Bring what you have.</b><span>Start with a brief, requirements, or handoff notes.</span></div><div><b>Review what Foundry found.</b><span>Keep what’s right and fill only the gaps.</span></div><div><b>Take it with you.</b><span>Export the instructions, context, and skills as one ZIP.</span></div></div>
 </section>
 <section class="wizard" id="wizard" aria-label="Workspace setup" hidden>
- <div class="wizard-head"><div><span class="eyebrow" id="workspace-mode"></span><h1 id="workspace-label">Workspace setup</h1></div><div class="reset-controls"><button type="button" class="link" id="undo-reset" hidden>Undo reset</button><button type="button" class="link" id="sample">Reset setup</button></div></div>
+ <div class="wizard-head"><div><span class="eyebrow" id="workspace-mode"></span><h1 id="workspace-label">Workspace setup</h1></div></div>
  <div class="layout">
   <aside class="side" aria-label="Workspace progress"><nav id="steps" aria-label="Setup steps"></nav><div class="side-note"><strong>Saved in this tab</strong><p>Go back to edit any step. You decide when to open the ZIP in your AI tool.</p></div></aside>
   <div class="panel">
@@ -38,6 +38,13 @@
 </main>
 <dialog id="workspace-processing" class="workspace-processing" aria-labelledby="analysis-title" aria-describedby="analysis-description">
  <div id="processing-content" class="processing-content"></div>
+</dialog>
+<dialog id="demo-intro" class="workspace-processing engineering-message" aria-labelledby="demo-intro-title">
+ <section>
+  <div class="engineering-message-heading"><h2 id="demo-intro-title">This is a scripted demo</h2></div>
+  <p>We’ve pre-filled a fictional New Jersey benefits project so you can see the whole setup end to end. Most fields are already answered — step through each page, run the design-system and stack checks, and open the final workspace ZIP. Inputs are locked for this walkthrough, so nothing here will change.</p>
+  <div class="processing-footer"><button class="primary" id="demo-intro-go" type="button">Let’s go</button></div>
+ </section>
 </dialog>
 <dialog id="engineering-message" class="workspace-processing engineering-message" aria-labelledby="engineering-title">
  <section>
